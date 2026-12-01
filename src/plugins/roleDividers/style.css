@@ -1,0 +1,15 @@
+.dc-role-divider {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 18px;
+    color: transparent;
+    font-size: 0;
+}
+
+.dc-role-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--background-modifier-accent);
+}

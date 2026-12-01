@@ -1,0 +1,25 @@
+.dc-shortcuts {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dc-shortcuts-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--background-modifier-accent);
+}
+
+.dc-shortcuts-title {
+    display: block;
+    font-weight: 600;
+}
+
+.dc-shortcuts-section {
+    display: block;
+    opacity: 0.7;
+    font-size: 0.85em;
+}
