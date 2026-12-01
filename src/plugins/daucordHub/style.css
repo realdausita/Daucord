@@ -1,0 +1,22 @@
+.dc-hub-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dc-hub-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.dc-hub-changes-title {
+    margin-top: 16px;
+}
+
+.dc-hub-changes {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
