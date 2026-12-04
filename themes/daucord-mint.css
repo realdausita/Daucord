@@ -1,0 +1,19 @@
+/**
+ * Daucord Mint — fresh green teal theme
+ * Part of Daucord (https://github.com/realdausita/Daucord), GPL-3.0-or-later
+ */
+
+.theme-dark,
+.theme-light {
+    --background-primary: hsl(165 26% 12%);
+    --background-secondary: hsl(165 26% 10%);
+    --background-secondary-alt: hsl(165 26% 9%);
+    --background-tertiary: hsl(165 26% 8%);
+    --background-floating: hsl(165 26% 16%);
+    --channeltextarea-background: hsl(165 26% 15%);
+    --background-modifier-hover: hsl(165 26% 18% / 0.4);
+    --background-modifier-active: hsl(165 26% 20% / 0.5);
+    --background-modifier-selected: hsl(165 26% 22% / 0.6);
+    --brand-experiment: hsl(160 65% 60%);
+    --brand-experiment-560: hsl(160 65% 52%);
+}
