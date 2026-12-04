@@ -1,0 +1,19 @@
+/**
+ * Daucord Sand — soft warm sand theme
+ * Part of Daucord (https://github.com/realdausita/Daucord), GPL-3.0-or-later
+ */
+
+.theme-dark,
+.theme-light {
+    --background-primary: hsl(38 18% 13%);
+    --background-secondary: hsl(38 18% 11%);
+    --background-secondary-alt: hsl(38 18% 10%);
+    --background-tertiary: hsl(38 18% 9%);
+    --background-floating: hsl(38 18% 17%);
+    --channeltextarea-background: hsl(38 18% 16%);
+    --background-modifier-hover: hsl(38 18% 19% / 0.4);
+    --background-modifier-active: hsl(38 18% 21% / 0.5);
+    --background-modifier-selected: hsl(38 18% 23% / 0.6);
+    --brand-experiment: hsl(35 60% 60%);
+    --brand-experiment-560: hsl(35 60% 52%);
+}
