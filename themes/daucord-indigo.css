@@ -1,0 +1,28 @@
+/**
+ * Daucord Indigo — saturated blue-violet with a bright accent
+ * Part of Daucord (https://github.com/Vendicated/Vencord fork), GPL-3.0-or-later
+ *
+ * Targets classic Discord CSS variables. On the newest Discord (visual refresh),
+ * prefer the built-in DaucordThemes plugin which re-tints the live color system.
+ * Use this file via QuickCSS or as an online/local theme.
+ */
+
+.theme-dark,
+.theme-light {
+    --background-primary: hsl(245 26% 10%);
+    --background-secondary: hsl(245 26% 9%);
+    --background-secondary-alt: hsl(245 26% 8%);
+    --background-tertiary: hsl(245 26% 7%);
+    --background-floating: hsl(245 26% 15%);
+    --channeltextarea-background: hsl(245 26% 14%);
+    --background-modifier-hover: hsl(245 26% 17% / 0.4);
+    --background-modifier-active: hsl(245 26% 19% / 0.5);
+    --background-modifier-selected: hsl(245 26% 21% / 0.6);
+    --background-modifier-accent: hsl(245 26% 25% / 0.4);
+    --scrollbar-auto-thumb: hsl(245 26% 22%);
+    --scrollbar-auto-track: hsl(245 26% 9%);
+    --input-background: hsl(245 26% 8%);
+    --brand-experiment: hsl(255 70% 55%);
+    --brand-experiment-560: hsl(255 70% 47%);
+    --text-link: hsl(255 70% 65%);
+}
