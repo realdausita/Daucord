@@ -1,0 +1,28 @@
+/**
+ * Daucord Aurora — deep violet with a teal accent
+ * Part of Daucord (https://github.com/Vendicated/Vencord fork), GPL-3.0-or-later
+ *
+ * Targets classic Discord CSS variables. On the newest Discord (visual refresh),
+ * prefer the built-in DaucordThemes plugin which re-tints the live color system.
+ * Use this file via QuickCSS or as an online/local theme.
+ */
+
+.theme-dark,
+.theme-light {
+    --background-primary: hsl(250 20% 11%);
+    --background-secondary: hsl(250 20% 10%);
+    --background-secondary-alt: hsl(250 20% 9%);
+    --background-tertiary: hsl(250 20% 8%);
+    --background-floating: hsl(250 20% 16%);
+    --channeltextarea-background: hsl(250 20% 15%);
+    --background-modifier-hover: hsl(250 20% 18% / 0.4);
+    --background-modifier-active: hsl(250 20% 20% / 0.5);
+    --background-modifier-selected: hsl(250 20% 22% / 0.6);
+    --background-modifier-accent: hsl(250 20% 26% / 0.4);
+    --scrollbar-auto-thumb: hsl(250 20% 23%);
+    --scrollbar-auto-track: hsl(250 20% 10%);
+    --input-background: hsl(250 20% 9%);
+    --brand-experiment: hsl(170 70% 55%);
+    --brand-experiment-560: hsl(170 70% 47%);
+    --text-link: hsl(170 70% 65%);
+}

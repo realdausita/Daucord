@@ -1,0 +1,51 @@
+name: Vet changed plugins
+
+on:
+    pull_request:
+        branches: [main]
+    push:
+        branches: [main]
+
+permissions:
+    contents: read
+
+jobs:
+    vet:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+
+            - uses: pnpm/action-setup@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: pnpm
+
+            - run: pnpm install --frozen-lockfile
+
+            - name: Check for duplicate plugin names
+              run: pnpm check:names
+
+            - name: Vet changed plugin files
+              shell: bash
+              run: |
+                  if [ "${{ github.event_name }}" = "pull_request" ]; then
+                    BASE="origin/${{ github.base_ref }}"
+                  elif [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+                    BASE="$(git rev-parse HEAD^)"
+                  else
+                    BASE="${{ github.event.before }}"
+                  fi
+
+                  FILES="$(git diff --name-only "$BASE" HEAD -- 'src/plugins/**' | grep -E '\.(ts|tsx|css)$' | grep -v '/native\.ts$' || true)"
+
+                  if [ -z "$FILES" ]; then
+                    echo "No plugin source files changed."
+                    exit 0
+                  fi
+
+                  echo "Vetting:"
+                  echo "$FILES"
+                  pnpm vet -- --strict $FILES
