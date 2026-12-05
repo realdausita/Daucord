@@ -1,0 +1,28 @@
+/**
+ * Daucord Rosewood — muted burgundy with a pink accent
+ * Part of Daucord (https://github.com/Vendicated/Vencord fork), GPL-3.0-or-later
+ *
+ * Targets classic Discord CSS variables. On the newest Discord (visual refresh),
+ * prefer the built-in DaucordThemes plugin which re-tints the live color system.
+ * Use this file via QuickCSS or as an online/local theme.
+ */
+
+.theme-dark,
+.theme-light {
+    --background-primary: hsl(345 18% 12%);
+    --background-secondary: hsl(345 18% 10%);
+    --background-secondary-alt: hsl(345 18% 9%);
+    --background-tertiary: hsl(345 18% 8%);
+    --background-floating: hsl(345 18% 16%);
+    --channeltextarea-background: hsl(345 18% 15%);
+    --background-modifier-hover: hsl(345 18% 18% / 0.4);
+    --background-modifier-active: hsl(345 18% 20% / 0.5);
+    --background-modifier-selected: hsl(345 18% 22% / 0.6);
+    --background-modifier-accent: hsl(345 18% 26% / 0.4);
+    --scrollbar-auto-thumb: hsl(345 18% 23%);
+    --scrollbar-auto-track: hsl(345 18% 10%);
+    --input-background: hsl(345 18% 9%);
+    --brand-experiment: hsl(340 65% 55%);
+    --brand-experiment-560: hsl(340 65% 47%);
+    --text-link: hsl(340 65% 65%);
+}
