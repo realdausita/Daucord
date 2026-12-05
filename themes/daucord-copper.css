@@ -1,0 +1,28 @@
+/**
+ * Daucord Copper — warm brown with an orange accent
+ * Part of Daucord (https://github.com/Vendicated/Vencord fork), GPL-3.0-or-later
+ *
+ * Targets classic Discord CSS variables. On the newest Discord (visual refresh),
+ * prefer the built-in DaucordThemes plugin which re-tints the live color system.
+ * Use this file via QuickCSS or as an online/local theme.
+ */
+
+.theme-dark,
+.theme-light {
+    --background-primary: hsl(25 22% 12%);
+    --background-secondary: hsl(25 22% 10%);
+    --background-secondary-alt: hsl(25 22% 9%);
+    --background-tertiary: hsl(25 22% 8%);
+    --background-floating: hsl(25 22% 16%);
+    --channeltextarea-background: hsl(25 22% 15%);
+    --background-modifier-hover: hsl(25 22% 18% / 0.4);
+    --background-modifier-active: hsl(25 22% 20% / 0.5);
+    --background-modifier-selected: hsl(25 22% 22% / 0.6);
+    --background-modifier-accent: hsl(25 22% 26% / 0.4);
+    --scrollbar-auto-thumb: hsl(25 22% 23%);
+    --scrollbar-auto-track: hsl(25 22% 10%);
+    --input-background: hsl(25 22% 9%);
+    --brand-experiment: hsl(12 75% 55%);
+    --brand-experiment-560: hsl(12 75% 47%);
+    --text-link: hsl(12 75% 65%);
+}

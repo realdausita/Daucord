@@ -1,0 +1,19 @@
+/**
+ * Daucord Slate — cool neutral grey theme
+ * Part of Daucord (https://github.com/realdausita/Daucord), GPL-3.0-or-later
+ */
+
+.theme-dark,
+.theme-light {
+    --background-primary: hsl(220 10% 10%);
+    --background-secondary: hsl(220 10% 8%);
+    --background-secondary-alt: hsl(220 10% 7%);
+    --background-tertiary: hsl(220 10% 6%);
+    --background-floating: hsl(220 10% 14%);
+    --channeltextarea-background: hsl(220 10% 13%);
+    --background-modifier-hover: hsl(220 10% 16% / 0.4);
+    --background-modifier-active: hsl(220 10% 18% / 0.5);
+    --background-modifier-selected: hsl(220 10% 20% / 0.6);
+    --brand-experiment: hsl(215 45% 60%);
+    --brand-experiment-560: hsl(215 45% 52%);
+}

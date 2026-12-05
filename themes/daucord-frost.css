@@ -1,0 +1,28 @@
+/**
+ * Daucord Frost — pale steel blue with a cool accent
+ * Part of Daucord (https://github.com/Vendicated/Vencord fork), GPL-3.0-or-later
+ *
+ * Targets classic Discord CSS variables. On the newest Discord (visual refresh),
+ * prefer the built-in DaucordThemes plugin which re-tints the live color system.
+ * Use this file via QuickCSS or as an online/local theme.
+ */
+
+.theme-dark,
+.theme-light {
+    --background-primary: hsl(200 12% 14%);
+    --background-secondary: hsl(200 12% 12%);
+    --background-secondary-alt: hsl(200 12% 11%);
+    --background-tertiary: hsl(200 12% 10%);
+    --background-floating: hsl(200 12% 18%);
+    --channeltextarea-background: hsl(200 12% 17%);
+    --background-modifier-hover: hsl(200 12% 20% / 0.4);
+    --background-modifier-active: hsl(200 12% 22% / 0.5);
+    --background-modifier-selected: hsl(200 12% 24% / 0.6);
+    --background-modifier-accent: hsl(200 12% 28% / 0.4);
+    --scrollbar-auto-thumb: hsl(200 12% 25%);
+    --scrollbar-auto-track: hsl(200 12% 12%);
+    --input-background: hsl(200 12% 11%);
+    --brand-experiment: hsl(205 60% 55%);
+    --brand-experiment-560: hsl(205 60% 47%);
+    --text-link: hsl(205 60% 65%);
+}

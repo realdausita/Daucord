@@ -1,0 +1,19 @@
+/**
+ * Daucord Ember — warm dark amber theme
+ * Part of Daucord (https://github.com/realdausita/Daucord), GPL-3.0-or-later
+ */
+
+.theme-dark,
+.theme-light {
+    --background-primary: hsl(18 28% 12%);
+    --background-secondary: hsl(18 28% 10%);
+    --background-secondary-alt: hsl(18 28% 9%);
+    --background-tertiary: hsl(18 28% 8%);
+    --background-floating: hsl(18 28% 16%);
+    --channeltextarea-background: hsl(18 28% 15%);
+    --background-modifier-hover: hsl(18 28% 18% / 0.4);
+    --background-modifier-active: hsl(18 28% 20% / 0.5);
+    --background-modifier-selected: hsl(18 28% 22% / 0.6);
+    --brand-experiment: hsl(22 80% 60%);
+    --brand-experiment-560: hsl(22 80% 52%);
+}

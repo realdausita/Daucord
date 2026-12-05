@@ -1,0 +1,27 @@
+name: Upstream Check
+
+on:
+    workflow_dispatch:
+    schedule:
+        - cron: "0 9 * * 1"
+
+permissions:
+    contents: read
+    issues: write
+
+jobs:
+    check:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Use Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+
+            - name: Check upstream forks for new fixes
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: node scripts/checkUpstreams.mjs

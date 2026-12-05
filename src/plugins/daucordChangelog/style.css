@@ -1,0 +1,6 @@
+.dc-changelog {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 1em;
+}

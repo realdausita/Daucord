@@ -1,0 +1,19 @@
+/**
+ * Daucord Grape — deep violet theme
+ * Part of Daucord (https://github.com/realdausita/Daucord), GPL-3.0-or-later
+ */
+
+.theme-dark,
+.theme-light {
+    --background-primary: hsl(275 26% 12%);
+    --background-secondary: hsl(275 26% 10%);
+    --background-secondary-alt: hsl(275 26% 9%);
+    --background-tertiary: hsl(275 26% 8%);
+    --background-floating: hsl(275 26% 16%);
+    --channeltextarea-background: hsl(275 26% 15%);
+    --background-modifier-hover: hsl(275 26% 18% / 0.4);
+    --background-modifier-active: hsl(275 26% 20% / 0.5);
+    --background-modifier-selected: hsl(275 26% 22% / 0.6);
+    --brand-experiment: hsl(285 70% 60%);
+    --brand-experiment-560: hsl(285 70% 52%);
+}

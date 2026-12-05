@@ -1,0 +1,99 @@
+name: Test Patches
+on:
+    workflow_dispatch:
+        inputs:
+            discord_branch:
+                type: choice
+                description: "Discord Branch to test patches on"
+                options:
+                    - both
+                    - stable
+                    - canary
+                default: both
+permissions:
+    contents: read
+
+jobs:
+    test-stable:
+        if: github.repository == 'realdausita/Daucord' && (inputs.discord_branch == 'both' || inputs.discord_branch == 'stable')
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                shard: [0, 1, 2, 3, 4, 5]
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Setup pnpm
+              uses: pnpm/action-setup@v4
+
+            - name: Use Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: "pnpm"
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Build Daucord Reporter Version (stable shard ${{ matrix.shard }}/6)
+              env:
+                  REPORTER_SHARD_COUNT: "6"
+                  REPORTER_SHARD_INDEX: ${{ matrix.shard }}
+              run: pnpm buildReporter
+
+            - name: Run Stable Reporter (shard ${{ matrix.shard }}/6)
+              timeout-minutes: 15
+              continue-on-error: true
+              run: |
+                  export PATH="$PWD/node_modules/.bin:$PATH"
+                  export CHROMIUM_BIN=/usr/bin/google-chrome
+
+                  esbuild scripts/generateReport.ts > dist/report.mjs
+
+                  echo "## stable shard ${{ matrix.shard }}/6" >> "$GITHUB_STEP_SUMMARY"
+                  node dist/report.mjs >> "$GITHUB_STEP_SUMMARY"
+
+    test-canary:
+        if: github.repository == 'realdausita/Daucord' && (inputs.discord_branch == 'both' || inputs.discord_branch == 'canary')
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                shard: [0, 1, 2, 3, 4, 5]
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Setup pnpm
+              uses: pnpm/action-setup@v4
+
+            - name: Use Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: "pnpm"
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Build Daucord Reporter Version (canary shard ${{ matrix.shard }}/6)
+              env:
+                  REPORTER_SHARD_COUNT: "6"
+                  REPORTER_SHARD_INDEX: ${{ matrix.shard }}
+              run: pnpm buildReporter
+
+            - name: Run Canary Reporter (shard ${{ matrix.shard }}/6)
+              timeout-minutes: 15
+              continue-on-error: true
+              env:
+                  USE_CANARY: "true"
+              run: |
+                  export PATH="$PWD/node_modules/.bin:$PATH"
+                  export CHROMIUM_BIN=/usr/bin/google-chrome
+
+                  esbuild scripts/generateReport.ts > dist/report.mjs
+
+                  echo "## canary shard ${{ matrix.shard }}/6" >> "$GITHUB_STEP_SUMMARY"
+                  USE_CANARY=true node dist/report.mjs >> "$GITHUB_STEP_SUMMARY"
