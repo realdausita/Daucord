@@ -1,0 +1,83 @@
+name: Test Patches
+on:
+    workflow_dispatch:
+        inputs:
+            discord_branch:
+                type: choice
+                description: "Discord Branch to test patches on"
+                options:
+                    - both
+                    - stable
+                    - canary
+                default: both
+permissions:
+    contents: read
+
+jobs:
+    TestStablePlugins:
+        if: github.repository == 'realdausita/Daucord' && (inputs.discord_branch == 'both' || inputs.discord_branch == 'stable')
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            - name: Setup pnpm
+              uses: pnpm/action-setup@ea17c68df8912ef543352723c149a54f56e3d413 # v6.1.0
+
+            - name: Use Node.js
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: 24
+                  cache: "pnpm"
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Build Daucord Reporter Version
+              run: pnpm buildReporter
+
+            - name: Run Stable Reporter
+              timeout-minutes: 10
+              continue-on-error: true
+              run: |
+                  export PATH="$PWD/node_modules/.bin:$PATH"
+                  export CHROMIUM_BIN=/usr/bin/google-chrome
+
+                  esbuild scripts/generateReport.ts > dist/report.mjs
+
+                  node dist/report.mjs >> "$GITHUB_STEP_SUMMARY"
+
+    TestCanaryPlugins:
+        if: github.repository == 'realdausita/Daucord' && (inputs.discord_branch == 'both' || inputs.discord_branch == 'canary')
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            - name: Setup pnpm
+              uses: pnpm/action-setup@ea17c68df8912ef543352723c149a54f56e3d413 # v6.1.0
+
+            - name: Use Node.js
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: 24
+                  cache: "pnpm"
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Build Daucord Reporter Version
+              run: pnpm buildReporter
+
+            - name: Run Canary Reporter
+              timeout-minutes: 10
+              continue-on-error: true
+              run: |
+                  export PATH="$PWD/node_modules/.bin:$PATH"
+                  export CHROMIUM_BIN=/usr/bin/google-chrome
+
+                  esbuild scripts/generateReport.ts > dist/report.mjs
+
+                  USE_CANARY=true node dist/report.mjs >> "$GITHUB_STEP_SUMMARY"
