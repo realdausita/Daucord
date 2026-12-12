@@ -50,6 +50,16 @@ jobs:
             - name: Build installer executables
               run: pnpm buildInstaller
 
+            - name: Setup Rust
+              uses: dtolnay/rust-toolchain@stable
+
+            - name: Build Phoenix unpacker
+              run: cargo build --release --manifest-path phoenix/unpacker/Cargo.toml
+
+            - name: Build Phoenix setup
+              shell: pwsh
+              run: ./phoenix/build.ps1 -Unpacker phoenix/unpacker/target/release/daucord-phoenix-unpack.exe
+
             - name: Build browser extension and userscript
               if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
               run: pnpm buildWebStandalone
@@ -64,7 +74,7 @@ jobs:
             - name: Report bundle sizes
               shell: pwsh
               run: |
-                  $paths = @("dist/patcher.js", "dist/preload.js", "dist/renderer.js", "dist/renderer.css", "dist/Installer/DaucordInstaller.exe", "dist/Installer/DaucordInstallerCli.exe", "dist/DaucordBrowser-Chromium.zip", "dist/DaucordBrowser-Firefox.zip", "dist/Daucord.user.js")
+                  $paths = @("dist/patcher.js", "dist/preload.js", "dist/renderer.js", "dist/renderer.css", "dist/Installer/DaucordInstaller.exe", "dist/Installer/DaucordInstallerCli.exe", "dist/Installer/DaucordPhoenix-Setup.exe", "dist/DaucordBrowser-Chromium.zip", "dist/DaucordBrowser-Firefox.zip", "dist/Daucord.user.js")
                   "## Bundle sizes" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
                   "" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
                   "| File | Size |" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
@@ -81,6 +91,7 @@ jobs:
               run: |
                   ./dist/Installer/DaucordInstallerCli.exe help
                   ./dist/Installer/DaucordInstallerCli.exe status --branch all || echo "No Discord on the runner; expected"
+                  ./dist/Installer/DaucordPhoenix-Setup.exe --selftest || echo "Phoenix setup selftest failed"
 
             - name: Upload installer artifacts
               uses: actions/upload-artifact@v4
@@ -89,6 +100,7 @@ jobs:
                   path: |
                       dist/Installer/DaucordInstaller.exe
                       dist/Installer/DaucordInstallerCli.exe
+                      dist/Installer/DaucordPhoenix-Setup.exe
                   if-no-files-found: error
 
             - name: Generate update manifest
@@ -110,6 +122,7 @@ jobs:
                       --notes "Installer build for $TAG. Run DaucordInstaller.exe, choose Install and restart Discord when it asks. The CLI does the same with DaucordInstallerCli.exe." \
                       dist/Installer/DaucordInstaller.exe \
                       dist/Installer/DaucordInstallerCli.exe \
+                      dist/Installer/DaucordPhoenix-Setup.exe \
                       dist/patcher.js \
                       dist/preload.js \
                       dist/renderer.js \
@@ -129,6 +142,7 @@ jobs:
                   gh release upload "$TAG" \
                       dist/Installer/DaucordInstaller.exe \
                       dist/Installer/DaucordInstallerCli.exe \
+                      dist/Installer/DaucordPhoenix-Setup.exe \
                       dist/patcher.js \
                       dist/preload.js \
                       dist/renderer.js \
