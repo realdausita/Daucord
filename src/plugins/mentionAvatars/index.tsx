@@ -69,9 +69,8 @@ export default definePlugin({
             // Same find as FullUserInChatbox
             find: '"text":"locked"',
             replacement: {
-                // username == null ? `<@id>` : `@username`
-                match: /null==\i\?`<@\$\{(\i)\}>`:`@\$\{(\i)\}`/,
-                replace: "$self.renderUsernameWithId({id:$1,username:$2})"
+                match: /(?<=null==\i\?`<@\$\{(\i)\}>`:)`@\$\{(\i)\}`/,
+                replace: "$self.renderInputMention({username:$2,userId:$1})"
             }
         }
     ],
@@ -96,18 +95,38 @@ export default definePlugin({
             return getUsernameString(username);
         }
 
+        const nameContent = getUsernameString(username);
+
         return (
             <span
                 onMouseEnter={() => setIsHovering(true)}
                 onMouseLeave={() => setIsHovering(false)}
             >
+                {user && (
+                    <img
+                        src={avatarUrl}
+                        className="vc-mentionAvatars-icon"
+                        style={{ borderRadius: "50%" }}
+                    />
+                )}
+                {nameContent}
+            </span>
+        );
+    }, { noop: true }),
+
+    renderInputMention: ErrorBoundary.wrap(({ username, userId }: { username: string; userId: string; }) => {
+        const user = UserStore.getUser(userId);
+        if (!user) return getUsernameString(username);
+        const avatarUrl = user.getAvatarURL(SelectedGuildStore.getGuildId(), 16);
+        return (
+            <>
                 <img
                     src={avatarUrl}
                     className="vc-mentionAvatars-icon"
                     style={{ borderRadius: "50%" }}
                 />
                 {getUsernameString(username)}
-            </span>
+            </>
         );
     }, { noop: true }),
 

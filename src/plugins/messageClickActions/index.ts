@@ -106,7 +106,9 @@ export default definePlugin({
                     channel,
                     message: msg,
                     shouldMention,
-                    showMentionToggle: channel.guild_id !== null
+                    showMentionToggle: isPluginEnabled(NoReplyMentionPlugin.name)
+                        ? NoReplyMentionPlugin.showMentionToggle(channel.guild_id !== null, channel, msg)
+                        : channel.guild_id !== null
                 });
             }
         } else if (settings.store.enableDeleteOnClick && (isMe || PermissionStore.can(PermissionsBits.MANAGE_MESSAGES, channel) || isSelfInvokedUserApp)) {

@@ -77,11 +77,11 @@ const sendListeners = new Set<MessageSendListener>();
 const editListeners = new Set<MessageEditListener>();
 
 export async function _handlePreSend(channelId: string, messageObj: MessageObject, options: SendMessageOptions, props: SendMessageProps, contentOptions?: MessageContentOptions) {
-    options = { ...contentOptions, ...options };
+    const mergedOptions = { ...contentOptions, ...options };
 
     for (const listener of sendListeners) {
         try {
-            const result = await listener(channelId, messageObj, options, props);
+            const result = await listener(channelId, messageObj, mergedOptions, props);
             if (result?.cancel) {
                 return true;
             }
@@ -89,6 +89,7 @@ export async function _handlePreSend(channelId: string, messageObj: MessageObjec
             MessageEventsLogger.error("MessageSendHandler: Listener encountered an unknown error\n", e);
         }
     }
+    if (mergedOptions.attachmentsToUpload) options.attachmentsToUpload = mergedOptions.attachmentsToUpload;
     return false;
 }
 

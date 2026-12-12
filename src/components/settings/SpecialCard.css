@@ -88,29 +88,84 @@
 }
 
 .vc-special-card-dark {
-    .vc-special-title,
-    .vc-special-subtitle,
-    .vc-special-text,
-    .vc-special-hyperlink-text {
-        color: #f2f3f5;
-    }
+    background-color: #232428 !important;
+    background-image: none !important;
+    position: relative;
+    overflow: hidden;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
 
-    .vc-special-subtitle,
-    .vc-special-text {
-        color: #d7d9dd;
-    }
+.vc-special-card-dark::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("https://media.discordapp.net/stickers/1311070116305436712.png?size=2048");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-blend-mode: luminosity;
+    pointer-events: none;
+    z-index: 0;
+    -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0,
+        black 2px,
+        black calc(100% - 2px),
+        transparent 100%
+    );
+    mask-image: linear-gradient(
+        to bottom,
+        transparent 0,
+        black 2px,
+        black calc(100% - 2px),
+        transparent 100%
+    );
+}
 
-    .vc-special-seperator {
-        border-top-color: rgba(255, 255, 255, 0.28);
-    }
+.vc-special-card-dark .vc-special-card-flex {
+    position: relative;
+    z-index: 1;
+}
 
-    .vc-special-image-container {
-        background-color: transparent;
-        border-radius: 22%;
-    }
+.vc-special-card-dark .vc-special-title,
+.vc-special-card-dark .vc-special-subtitle,
+.vc-special-card-dark .vc-special-text {
+    color: #ffffff !important;
+}
 
-    .vc-special-image {
-        width: 100%;
-        border-radius: 22%;
-    }
+.vc-special-card-dark .vc-donate-button,
+.vc-special-card-dark .vc-invite-button,
+.vc-special-card-dark .vc-donate-support-button,
+.vc-special-card-dark .vc-invite-support-button,
+.vc-special-card-dark button {
+    overflow: visible !important;
+    color: white !important;
+    background-color: rgb(60 62 68 / 80%) !important;
+    backdrop-filter: blur(8px);
+}
+
+.vc-special-card-dark .vc-donate-button:hover,
+.vc-special-card-dark .vc-invite-button:hover,
+.vc-special-card-dark .vc-donate-support-button:hover,
+.vc-special-card-dark .vc-invite-support-button:hover,
+.vc-special-card-dark button:hover {
+    overflow: visible !important;
+    color: white !important;
+    background-color: rgb(80 82 90 / 80%) !important;
+}
+
+.vc-special-card-dark .vc-special-seperator {
+    border-top-color: rgba(255, 255, 255, 0.28);
+}
+
+.vc-special-card-dark .vc-special-image-container {
+    background-color: transparent;
+    border-radius: 22%;
+}
+
+.vc-special-card-dark .vc-special-image {
+    width: 100%;
+    border-radius: 22%;
 }

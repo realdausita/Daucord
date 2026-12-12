@@ -4,6 +4,9 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import "./styles.css";
+
+import ErrorBoundary from "@components/ErrorBoundary";
 import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import definePlugin from "@utils/types";
@@ -20,8 +23,8 @@ export default definePlugin({
     description: "Changes the home button to a typing indicator if someone in your dms is typing",
     tags: ["Chat"],
     authors: [Devs.Daucord],
-    TypingIcon() {
-        return <ThreeDots className={cl("dots")} dotRadius={3} themed={true} />;
+    renderTypingIcon() {
+        return <ErrorBoundary noop><ThreeDots className={cl("dots")} dotRadius={3} themed={true} /></ErrorBoundary>;
     },
     isTyping() {
         return useStateFromStores([TypingStore], () =>
@@ -36,8 +39,8 @@ export default definePlugin({
             replacement:
                 [
                     {
-                        match: /(\(0,\i.jsxs?\)\(\i,{}\))/,
-                        replace: "arguments[0].user == null ? null : (vcIsTyping ? $self.TypingIcon() : $1)"
+                        match: /(?<=BUTTON_HOME.{0,10}children:)(\(0,\i.jsxs?\)\(\i,{}\))/,
+                        replace: "arguments[0].user == null ? null : (vcIsTyping ? $self.renderTypingIcon() : $1)"
                     },
                     // define isTyping earlier in the function so i dont bReAk ThE rUlEs Of HoOkS
                     {

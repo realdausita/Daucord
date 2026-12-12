@@ -177,15 +177,15 @@ export default definePlugin({
                 {
                     // After the Scheduled tab, the last one. Newer Discord always shows it, so ":null" is gone
                     match: /#{intl::Fn6Odn::raw}\)\}\)\}\)(?::null)?/,
-                    replace: "$&,$self.keywordTabBar()"
+                    replace: "$&,$self.renderKeywordTabBar()"
                 },
                 {
                     match: /:(\i)===\i\.\i\.MENTIONS\?\(0,.{0,500}null}/,
-                    replace: ": $1 === $self.keywordTabId ? $self.keywordClearButton() $&",
+                    replace: ": $1 === $self.keywordTabId ? $self.renderKeywordClearButton() $&",
                 },
                 {
                     match: /:(\i)===\i\.\i\.MENTIONS\?\(0,.{0,500}onJump:(\i)}\)/,
-                    replace: ": $1 === $self.keywordTabId ? $self.tryKeywordMenu($2) $&",
+                    replace: ": $1 === $self.keywordTabId ? $self.renderKeywordMenu($2) $&",
                 },
                 {
                     match: /function (\i)\(\i\){let{message:\i,onJump/,
@@ -377,35 +377,37 @@ export default definePlugin({
         return [keywordsSelected ? KEYWORD_TAB_ID : tab, selectTab] as const;
     },
 
-    keywordTabBar() {
+    renderKeywordTabBar() {
         return (
             <TabBar.Item className={classes(tabClass.tab)} id={KEYWORD_TAB_ID}>
                 {t("Keywords")}</TabBar.Item>
         );
     },
 
-    keywordClearButton() {
+    renderKeywordClearButton() {
         return (
-            <Tooltip text={t("Clear All")}>
-                {({ onMouseLeave, onMouseEnter }) => (
-                    <Button
-                        variant="secondary"
-                        size="iconOnly"
-                        onMouseLeave={onMouseLeave}
-                        onMouseEnter={onMouseEnter}
-                        onClick={() => {
-                            keywordLog = [];
-                            DataStore.set(KEYWORD_LOG_KEY, []);
-                            this.onUpdate();
-                        }}>
-                        <DoubleCheckmarkIcon width={16} height={16} className={"vc-double-checkmark-icon"} />
-                    </Button>
-                )}
-            </Tooltip>
+            <ErrorBoundary noop>
+                <Tooltip text={t("Clear All")}>
+                    {({ onMouseLeave, onMouseEnter }) => (
+                        <Button
+                            variant="secondary"
+                            size="iconOnly"
+                            onMouseLeave={onMouseLeave}
+                            onMouseEnter={onMouseEnter}
+                            onClick={() => {
+                                keywordLog = [];
+                                DataStore.set(KEYWORD_LOG_KEY, []);
+                                this.onUpdate();
+                            }}>
+                            <DoubleCheckmarkIcon width={16} height={16} className={"vc-double-checkmark-icon"} />
+                        </Button>
+                    )}
+                </Tooltip>
+            </ErrorBoundary>
         );
     },
 
-    tryKeywordMenu(onJump) {
+    renderKeywordMenu(onJump) {
         const [tempLogs, setKeywordLog] = useState(keywordLog);
         const navigatorScrollerRef = useRef<ScrollerBaseRef | null>(null);
 

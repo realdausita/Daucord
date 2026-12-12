@@ -19,8 +19,8 @@
 import { definePluginSettings } from "@api/Settings";
 import { Devs } from "@utils/constants";
 import definePlugin, { OptionType } from "@utils/types";
-import type { Message } from "@vencord/discord-types";
-import { ChannelStore, GuildMemberStore } from "@webpack/common";
+import type { Channel, Message } from "@vencord/discord-types";
+import { ChannelStore, GuildMemberStore, UserStore } from "@webpack/common";
 
 const settings = definePluginSettings({
     userList: {
@@ -56,6 +56,11 @@ const settings = definePluginSettings({
         description: "Invert Discord's shift replying behaviour (enable to make shift reply mention user)",
         type: OptionType.BOOLEAN,
         default: false,
+    },
+    dmMentionToggle: {
+        description: "Show the reply mention toggle in DMs and group DMs",
+        type: OptionType.BOOLEAN,
+        default: true,
     }
 });
 
@@ -79,6 +84,11 @@ export default definePlugin({
         return settings.store.inverseShiftReply ? isHoldingShift !== isExempt : !isHoldingShift && isExempt;
     },
 
+    showMentionToggle(show: boolean, channel: Channel, message: Message) {
+        if (show || !settings.store.dmMentionToggle || !channel.isPrivate()) return show;
+        return message.author.id !== UserStore.getCurrentUser().id;
+    },
+
     patches: [
         {
             find: 'source:"message-actions"',
@@ -86,6 +96,13 @@ export default definePlugin({
                 match: /:(\i),shouldMention:!(\i)\.shiftKey/,
                 replace: ":$1,shouldMention:$self.shouldMention($1,$2.shiftKey)"
             }
+        },
+        {
+            find: '"PendingReplyStore"',
+            replacement: {
+                match: /(?<=channel:(\i),message:(\i),shouldMention:\i,showMentionToggle:)\i/,
+                replace: "$self.showMentionToggle($&,$1,$2)"
+            }
         }
-    ],
+    ]
 });

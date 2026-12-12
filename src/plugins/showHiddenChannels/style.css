@@ -163,3 +163,8 @@
 [class*="iconItem_"][class*="premiumChannelIcon_"] {
     display: block;
 }
+
+/* Discord's rule showing the paid channel icon ties with the one hiding channel row icons, and loses on load order */
+[class*="iconItem_"][class*="premiumChannelIcon_"] {
+    display: block;
+}

@@ -5,7 +5,7 @@
 // @author          Daucord contributors (https://github.com/realdausita)
 // @namespace       https://github.com/realdausita/Daucord
 // @supportURL      https://github.com/realdausita/Daucord
-// @icon            https://raw.githubusercontent.com/realdausita/Daucord/main/branding/daucord-128.png
+// @icon            https://raw.githubusercontent.com/realdausita/Daucord/main/browser/icons/icon-256.png
 // @updateURL       https://github.com/realdausita/Daucord/releases/latest/download/Daucord.user.js
 // @downloadURL     https://github.com/realdausita/Daucord/releases/latest/download/Daucord.user.js
 // @license         GPL-3.0
