@@ -52,6 +52,58 @@ export const Devs = /* #__PURE__*/ Object.freeze({
         id: 0n,
         badge: false
     },
+    z1xus: {
+        name: "z1xus",
+        id: 377450600797044746n
+    },
+    zastix: {
+        name: "zastix",
+        id: 253302259696271360n
+    },
+    Death: {
+        name: "Death",
+        id: 1003477997728313405n
+    },
+    kamaras: {
+        name: "kamaras",
+        id: 132106519264100352n
+    },
+    nolifepops: {
+        name: "nolifepops",
+        id: 221807880053981184n
+    },
+    Elioflex: {
+        name: "Elioflex",
+        id: 0n
+    },
+    k1ng_op: {
+        name: "k1ng_op",
+        id: 641266820187160576n
+    },
+    krystalskullofficial: {
+        name: "krystalskullofficial",
+        id: 929208515883569182n
+    },
+    Nandak070: {
+        name: "Nandak070",
+        id: 1219803151180370021n
+    },
+    Request: {
+        name: "Request",
+        id: 0n
+    },
+    q1: {
+        name: ".q1",
+        id: 1263457746829705310n
+    },
+    Jelly: {
+        name: "Jelly",
+        id: 1147940825330876538n
+    },
+    Sami: {
+        name: "Sami",
+        id: 1403404140461297816n
+    },
     Ven: {
         name: "V",
         id: 343383572805058560n

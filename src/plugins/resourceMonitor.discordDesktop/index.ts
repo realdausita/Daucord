@@ -68,6 +68,12 @@ const settings = definePluginSettings({
         description: "Show the renderer FPS segment",
         default: true,
         onChange: applyStyle
+    },
+    showHistory: {
+        type: OptionType.BOOLEAN,
+        description: "Show a sparkline of recent RAM usage in the bar",
+        default: true,
+        onChange: applyStyle
     }
 });
 
@@ -84,6 +90,8 @@ let frames = 0;
 let fps = 0;
 let lastFpsAt = 0;
 let lastMetrics: Metrics | null = null;
+let sparkCanvas: HTMLCanvasElement | null = null;
+const history: number[] = [];
 
 const THEMES: Record<string, { background: string; color: string; border: string; label: string; }> = {
     daucord: { background: "rgba(32, 32, 33, 0.92)", color: "#ffffff", border: "1px solid rgba(255, 255, 255, 0.14)", label: "#a5b4fc" },
@@ -181,7 +189,12 @@ function buildBar() {
     fpsSegment = fpsSeg.wrap;
     fpsValue = fpsSeg.value;
 
-    bar.append(ram.wrap, cpu.wrap, gpu.wrap, fpsSeg.wrap);
+    sparkCanvas = document.createElement("canvas");
+    sparkCanvas.width = 56;
+    sparkCanvas.height = 14;
+    sparkCanvas.style.display = "block";
+
+    bar.append(ram.wrap, cpu.wrap, gpu.wrap, fpsSeg.wrap, sparkCanvas);
     bar.addEventListener("pointerdown", onBarPointerDown);
     bar.addEventListener("dblclick", () => {
         settings.store.customPosition = "";
@@ -234,6 +247,7 @@ function applyStyle() {
 
     if (gpuSegment) gpuSegment.style.display = settings.store.showGpu ? "" : "none";
     if (fpsSegment) fpsSegment.style.display = settings.store.showFps ? "" : "none";
+    if (sparkCanvas) sparkCanvas.style.display = settings.store.showHistory ? "" : "none";
 }
 
 function formatMB(mb: number) {
@@ -249,6 +263,7 @@ function render() {
     cpuValue.textContent = m ? "%" + Math.round(m.cpuPercent) : "—";
     gpuValue.textContent = m ? formatMB(m.gpuMemoryMB) + " · %" + Math.round(m.gpuCpuPercent) : "—";
     fpsValue.textContent = String(fps);
+    drawSparkline();
 
     const heap = (performance as unknown as { memory?: { usedJSHeapSize: number; }; }).memory?.usedJSHeapSize;
     bar.title = m
@@ -257,9 +272,34 @@ function render() {
         : "Resource Monitor";
 }
 
+function drawSparkline() {
+    if (!sparkCanvas) return;
+    const ctx = sparkCanvas.getContext("2d");
+    if (!ctx) return;
+    const w = sparkCanvas.width;
+    const h = sparkCanvas.height;
+    ctx.clearRect(0, 0, w, h);
+    if (history.length < 2) return;
+    const min = Math.min(...history);
+    const max = Math.max(...history);
+    const range = max - min || 1;
+    ctx.beginPath();
+    history.forEach((v, i) => {
+        const x = i / (history.length - 1) * (w - 2) + 1;
+        const y = h - 2 - ((v - min) / range) * (h - 4);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = (THEMES[settings.store.theme] ?? THEMES.daucord).label;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+}
+
 async function poll() {
     try {
         lastMetrics = await Native.getMetrics() as Metrics;
+        history.push(lastMetrics.memoryMB);
+        if (history.length > 30) history.shift();
     } catch {
         lastMetrics = null;
     }
@@ -322,6 +362,8 @@ export default definePlugin({
         ramValue = cpuValue = gpuValue = fpsValue = null;
         gpuSegment = fpsSegment = null;
         lastMetrics = null;
+        history.length = 0;
+        sparkCanvas = null;
         fps = 0;
         frames = 0;
     }
