@@ -19,3 +19,11 @@ export type AudioProcessor = any;
 export type PreprocessAudioData = any;
 
 export type createAudioPlayer = any;
+
+let defaultSounds: string[] | null = null;
+
+/** Returns an array of all internal Discord audio filenames (empty in this stub). */
+export function defaultAudioNames(): string[] {
+    defaultSounds ??= [];
+    return defaultSounds;
+}

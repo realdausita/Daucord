@@ -120,7 +120,7 @@ export async function copyWithToast(text: string, toastMessage = "Copied to clip
     showToast({ text: toastMessage, variant: "success" });
 }
 
-interface MessageOptions {
+export interface MessageOptions {
     messageReference: Message["messageReference"];
     allowedMentions: {
         parse: string[];

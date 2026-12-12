@@ -1,6 +1,6 @@
 {
     "name": "daucord",
-    "version": "1.1.77",
+    "version": "1.1.78",
     "private": true,
     "description": "Daucord - lightweight, optimized Discord client mod",
     "homepage": "https://github.com/realdausita/Daucord#readme",
@@ -41,12 +41,14 @@
         "bump": "./scripts/bump.sh"
     },
     "dependencies": {
+        "@ffmpeg/ffmpeg": "catalog:",
         "@intrnl/xxhash64": "catalog:",
         "@vap/core": "catalog:",
         "@vap/shiki": "catalog:",
         "@vencord/monaco-editor": "catalog:",
         "fflate": "catalog:",
-        "gifenc": "catalog:"
+        "gifenc": "catalog:",
+        "gifuct-js": "catalog:"
     },
     "devDependencies": {
         "@stylistic/eslint-plugin": "catalog:",
