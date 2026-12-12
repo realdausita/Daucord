@@ -399,7 +399,6 @@ All 612 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | PinIcon | Adds a pin icon to pinned messages |  | Daucord |
 | PlainFolderIcon | Dont show the small guild icons in folders |  | botato |
 | PlatformIndicators | Adds platform indicators (Desktop, Mobile, Web...) to users |  | kemo, sunnie, Nuckyz, V |
-| PlatformSpoofer | Spoof what platform or device you're on |  | Daucord |
 | PlaytimeTracker | Tracks how long you play each game (today, this week, this month, all time) with /playtime, and reminds you to take breaks on long sessions |  | Daucord |
 | PolishWording | Tweaks your messages to make them look nicer and have better grammar. See settings |  | Daucord |
 | PreviewMessage | Lets you preview your message before sending it. |  | Syncxv |
