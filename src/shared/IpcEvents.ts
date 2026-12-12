@@ -24,6 +24,8 @@ export const enum IpcEvents {
     SET_QUICK_CSS = "VencordSetQuickCss",
     QUICK_CSS_UPDATE = "VencordQuickCssUpdate",
 
+    TRIM_MEMORY = "VencordTrimMemory",
+
     GET_SETTINGS = "VencordGetSettings",
     SET_SETTINGS = "VencordSetSettings",
 

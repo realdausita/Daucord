@@ -59,6 +59,7 @@ window.VencordNative = {
         getVersions: () => ({}),
         supportsWindowsMaterial: () => false,
         openExternal: async url => void open(url, "_blank"),
+        trimMemory: async () => 0,
         getRendererCss: async () => {
             if (IS_USERSCRIPT)
                 // need to wait for next tick for _daucordUserScriptRendererCss to be set

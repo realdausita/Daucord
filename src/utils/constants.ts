@@ -104,6 +104,18 @@ export const Devs = /* #__PURE__*/ Object.freeze({
         name: "Sami",
         id: 1403404140461297816n
     },
+    rootpoi: {
+        name: "rootpoi",
+        id: 1390609041897554050n
+    },
+    kraethis: {
+        name: "kraethis",
+        id: 904384828143706164n
+    },
+    ewlle: {
+        name: "ewlle",
+        id: 1097880625513496586n
+    },
     BachLe2000: {
         name: "BachLe2000",
         id: 624091967625625610n
