@@ -92,6 +92,25 @@ namespace Daucord
         System.Windows.Forms.Timer timer;
         Stopwatch clock;
 
+        Bitmap animSnapshot;
+        bool animating;
+        bool animMinimize;
+        float animProgress;
+        float animStartScale;
+        float animEndScale;
+        float animDuration = 0.26f;
+        double animStartElapsed;
+        const uint AW_CENTER = 0x00000010;
+        const uint AW_HIDE = 0x00010000;
+        const int SW_SHOW = 5;
+        const uint SWP_NOZORDER = 0x0004;
+        const uint SWP_NOACTIVATE = 0x0010;
+        const uint SWP_HIDEWINDOW = 0x0080;
+        Rectangle normalBounds;
+        bool suppressSysCommand;
+        bool regionFallback;
+        bool wasMinimized;
+
         string statusTitle = "Checking status…";
         string statusSub = "";
         Color statusColor = Ui.TextDim;
@@ -160,6 +179,7 @@ namespace Daucord
             clock = Stopwatch.StartNew();
             timer = new System.Windows.Forms.Timer();
             timer.Interval = 16;
+            Resize += MainFormResize;
             timer.Tick += Tick;
             timer.Start();
         }
@@ -193,6 +213,7 @@ namespace Daucord
                 m.Bottom = 1;
                 Native.DwmExtendFrameIntoClientArea(Handle, ref m);
 
+                regionFallback = hr != 0;
                 if (hr != 0)
                 {
                     using (GraphicsPath p = Ui.Round(new Rectangle(0, 0, Width, Height), 14))
@@ -214,6 +235,19 @@ namespace Daucord
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
 
+            if (animating && animSnapshot != null)
+            {
+                Rectangle client = new Rectangle(0, 0, ClientSize.Width, ClientSize.Height);
+                float radius = Math.Max(1f, 14f * ClientSize.Width / (float)CW);
+                using (GraphicsPath clip = Ui.Round(client, radius))
+                {
+                    g.SetClip(clip);
+                    g.DrawImage(animSnapshot, client);
+                    g.ResetClip();
+                }
+                return;
+            }
+
             PaintBackground(g);
             PaintChrome(g);
             PaintHero(g);
@@ -231,7 +265,8 @@ namespace Daucord
         {
             float dt = 0.016f;
             time += dt;
-            if (Opacity < 1f) Opacity = Math.Min(1f, Opacity + dt * 5f);
+            if (animating) TickAnim(dt);
+            else if (Opacity < 1f) Opacity = Math.Min(1f, Opacity + dt * 5f);
             if (busy) busyT += dt;
 
             List<string> keys = new List<string>(hover.Keys);
@@ -249,6 +284,257 @@ namespace Daucord
         {
             float v;
             return hover.TryGetValue(id, out v) ? v : 0f;
+        }
+
+        // ---------- window animation ----------
+
+        static float Clamp01(float v)
+        {
+            return v < 0f ? 0f : (v > 1f ? 1f : v);
+        }
+
+        static float SmoothStep(float t)
+        {
+            t = Clamp01(t);
+            return t * t * (3f - 2f * t);
+        }
+
+        void CaptureAnimSnapshot()
+        {
+            try
+            {
+                if (animSnapshot != null) { animSnapshot.Dispose(); animSnapshot = null; }
+                animSnapshot = new Bitmap(Math.Max(1, Width), Math.Max(1, Height));
+                DrawToBitmap(animSnapshot, new Rectangle(0, 0, Width, Height));
+            }
+            catch
+            {
+                if (animSnapshot != null) { animSnapshot.Dispose(); animSnapshot = null; }
+            }
+        }
+
+        Rectangle AnimBounds(float scale)
+        {
+            int cx = normalBounds.X + normalBounds.Width / 2;
+            int cy = normalBounds.Y + normalBounds.Height / 2;
+            int w = Math.Max(1, (int)Math.Round(normalBounds.Width * scale));
+            int h = Math.Max(1, (int)Math.Round(normalBounds.Height * scale));
+            return new Rectangle(cx - w / 2, cy - h / 2, w, h);
+        }
+
+        void ApplyRegionFallback(float scale)
+        {
+            if (!regionFallback) return;
+            try
+            {
+                Region old = Region;
+                using (GraphicsPath p = Ui.Round(new Rectangle(0, 0, Width, Height), Math.Max(1f, 14f * scale)))
+                    Region = new Region(p);
+                if (old != null) old.Dispose();
+            }
+            catch { }
+        }
+
+        void ApplyAnimFrame(float p)
+        {
+            float scale;
+            float opacity;
+            if (animMinimize)
+            {
+                float e = SmoothStep(p);
+                scale = animStartScale + (animEndScale - animStartScale) * e;
+                opacity = 1f - SmoothStep(p);
+            }
+            else
+            {
+                float e = SmoothStep(p);
+                scale = animStartScale + (animEndScale - animStartScale) * e;
+                opacity = Clamp01(p * 1.4f);
+            }
+
+            Bounds = AnimBounds(scale);
+            ApplyRegionFallback(scale);
+            Opacity = Clamp01(opacity);
+        }
+
+        void TickAnim(float dt)
+        {
+            double now = clock != null ? clock.Elapsed.TotalSeconds : 0.0;
+            animProgress = (float)((now - animStartElapsed) / Math.Max(0.05f, animDuration));
+            if (animProgress >= 1f)
+            {
+                animProgress = 1f;
+                ApplyAnimFrame(animProgress);
+                FinishAnim();
+            }
+            else
+            {
+                ApplyAnimFrame(animProgress);
+            }
+        }
+
+        void FinishAnim()
+        {
+            animating = false;
+            if (animMinimize)
+            {
+                suppressSysCommand = true;
+                Bounds = normalBounds;
+                WindowState = FormWindowState.Minimized;
+                suppressSysCommand = false;
+                wasMinimized = true;
+                Opacity = 1f;
+            }
+            else
+            {
+                Bounds = normalBounds;
+                ApplyRegionFallback(1f);
+                Opacity = 1f;
+                wasMinimized = false;
+                if (animSnapshot != null) { animSnapshot.Dispose(); animSnapshot = null; }
+            }
+        }
+
+        void StartMinimizeAnimation()
+        {
+            if (animating || IsDisposed || WindowState == FormWindowState.Minimized) return;
+            normalBounds = new Rectangle(Location, Size);
+
+            // Preferred path: let DWM animate the window texture toward the center.
+            // This is composited at display refresh rate, unlike per-frame Bounds changes.
+            if ((Native.IsWindowVisible(Handle) || Visible) && Opacity > 0.99f)
+            {
+                bool ok = Native.AnimateWindow(Handle, 230, AW_CENTER | AW_HIDE);
+                if (ok)
+                {
+                    suppressSysCommand = true;
+                    WindowState = FormWindowState.Minimized;
+                    suppressSysCommand = false;
+                    wasMinimized = true;
+                    Opacity = 1f;
+                    return;
+                }
+                Native.ShowWindow(Handle, SW_SHOW);
+            }
+
+            CaptureAnimSnapshot();
+            animMinimize = true;
+            animStartScale = 1f;
+            animEndScale = 0.12f;
+            animDuration = 0.24f;
+            animProgress = 0f;
+            animStartElapsed = clock != null ? clock.Elapsed.TotalSeconds : 0.0;
+            animating = true;
+            pressId = "";
+            hoverId = "";
+        }
+
+        void StartRestoreAnimation(float fromScale, float duration)
+        {
+            if (animating || IsDisposed) return;
+            if (normalBounds.Width <= 0 || normalBounds.Height <= 0)
+            {
+                Rectangle wa = Screen.PrimaryScreen.WorkingArea;
+                normalBounds = new Rectangle(wa.X + (wa.Width - CW) / 2, wa.Y + (wa.Height - CH) / 2, CW, CH);
+            }
+
+            // Preferred path: repaint at normal size while invisible (Opacity 0), hide,
+            // then let DWM grow the freshly painted texture from the center. Restoring
+            // straight from the minimized placement would animate a stale thumbnail
+            // texture, and showing the window first would flash one full-size frame.
+            if ((WindowState == FormWindowState.Minimized || Native.IsWindowVisible(Handle) || Visible) && Opacity > 0.99f)
+            {
+                bool onScreen = false;
+                foreach (Screen s in Screen.AllScreens)
+                {
+                    if (s.WorkingArea.IntersectsWith(normalBounds)) { onScreen = true; break; }
+                }
+                if (!onScreen)
+                {
+                    Rectangle wa = Screen.PrimaryScreen.WorkingArea;
+                    normalBounds = new Rectangle(wa.X + (wa.Width - CW) / 2, wa.Y + (wa.Height - CH) / 2, CW, CH);
+                }
+
+                bool ok = false;
+                suppressSysCommand = true;
+                try
+                {
+                    Opacity = 0f;
+                    if (WindowState == FormWindowState.Minimized)
+                        WindowState = FormWindowState.Normal;
+                    Bounds = normalBounds;
+                    Refresh();
+                    Native.SetWindowPos(Handle, IntPtr.Zero, normalBounds.X, normalBounds.Y,
+                        normalBounds.Width, normalBounds.Height, SWP_NOZORDER | SWP_NOACTIVATE | SWP_HIDEWINDOW);
+                    Opacity = 1f;
+                    ok = Native.AnimateWindow(Handle, Math.Max(50, (int)(duration * 1000f)), AW_CENTER);
+                }
+                catch { ok = false; }
+                suppressSysCommand = false;
+                wasMinimized = false;
+                Opacity = 1f;
+                if (animSnapshot != null) { animSnapshot.Dispose(); animSnapshot = null; }
+                if (!ok)
+                {
+                    try
+                    {
+                        if (WindowState == FormWindowState.Minimized)
+                            WindowState = FormWindowState.Normal;
+                        Native.ShowWindow(Handle, SW_SHOW);
+                    }
+                    catch { }
+                }
+                return;
+            }
+
+            if (WindowState == FormWindowState.Minimized)
+            {
+                suppressSysCommand = true;
+                WindowState = FormWindowState.Normal;
+                suppressSysCommand = false;
+            }
+
+            Bounds = normalBounds;
+            CaptureAnimSnapshot();
+            animMinimize = false;
+            animStartScale = fromScale;
+            animEndScale = 1f;
+            animDuration = duration;
+            animProgress = 0f;
+            animStartElapsed = clock != null ? clock.Elapsed.TotalSeconds : 0.0;
+            animating = true;
+            pressId = "";
+            hoverId = "";
+            ApplyAnimFrame(0f);
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            if (!suppressSysCommand && m.Msg == 0x0112)
+            {
+                int cmd = (int)m.WParam.ToInt64() & 0xFFF0;
+                if (cmd == 0xF020) { StartMinimizeAnimation(); return; }
+                if (cmd == 0xF120) { StartRestoreAnimation(0.15f, 0.28f); return; }
+            }
+            base.WndProc(ref m);
+        }
+
+        void MainFormResize(object sender, EventArgs e)
+        {
+            if (suppressSysCommand || animating)
+            {
+                wasMinimized = WindowState == FormWindowState.Minimized;
+                return;
+            }
+            if (WindowState == FormWindowState.Normal && wasMinimized)
+            {
+                wasMinimized = false;
+                StartRestoreAnimation(0.15f, 0.28f);
+            }
+            else if (WindowState == FormWindowState.Minimized)
+            {
+                wasMinimized = true;
+            }
         }
 
         // ---------- data ----------
@@ -373,7 +659,7 @@ namespace Daucord
 
         void Execute(string id)
         {
-            if (busy) return;
+            if (busy || animating) return;
 
             if (id == "install")
             {
@@ -420,7 +706,7 @@ namespace Daucord
             }
             else if (id == "min")
             {
-                WindowState = FormWindowState.Minimized;
+                StartMinimizeAnimation();
             }
             else if (id == "close")
             {
@@ -655,6 +941,7 @@ namespace Daucord
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
+            if (animating) return;
 
             int di = DropIndexAt(e.Location);
             if (di != dropHover)
@@ -683,6 +970,7 @@ namespace Daucord
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
+            if (animating) return;
             if (e.Button != MouseButtons.Left) return;
 
             string id = HitTest(e.Location);
@@ -725,6 +1013,7 @@ namespace Daucord
         protected override void OnMouseUp(MouseEventArgs e)
         {
             base.OnMouseUp(e);
+            if (animating) return;
             if (e.Button != MouseButtons.Left) return;
 
             string id = HitTest(e.Location);
@@ -766,6 +1055,7 @@ namespace Daucord
                 Toast("An operation is running · please wait", false);
                 return;
             }
+            if (animSnapshot != null) { animSnapshot.Dispose(); animSnapshot = null; }
             base.OnFormClosing(e);
         }
 
