@@ -25,7 +25,9 @@ export function getMetrics(_event: IpcMainInvokeEvent): ResourceMetrics {
         for (const metrics of app.getAppMetrics()) {
             processCount++;
             const cpu = metrics.cpu?.percentCPUUsage ?? 0;
-            const memMB = (metrics.memory?.workingSetSize ?? 0) / 1024;
+            // privateBytes (win32) excludes pages shared with other processes; summing plain
+            // working sets counts shared Chromium pages once per process and inflates the total.
+            const memMB = ((metrics.memory?.privateBytes ?? metrics.memory?.workingSetSize) ?? 0) / 1024;
             cpuPercent += cpu;
             memoryMB += memMB;
             if (metrics.type === "GPU") {
