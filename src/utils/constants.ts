@@ -104,6 +104,86 @@ export const Devs = /* #__PURE__*/ Object.freeze({
         name: "Sami",
         id: 1403404140461297816n
     },
+    BachLe2000: {
+        name: "BachLe2000",
+        id: 624091967625625610n
+    },
+    Crxa: {
+        name: "Crxa",
+        id: 711604934201704469n
+    },
+    Etorix: {
+        name: "Etorix",
+        id: 94597845868355584n
+    },
+    Jahsohsani: {
+        name: "jahsohsani",
+        id: 806442568564604968n
+    },
+    Leko: {
+        name: "Leko",
+        id: 108153734541942784n
+    },
+    Leon135: {
+        name: "Leon135",
+        id: 309275452231385088n
+    },
+    Nyro: {
+        name: "zeyno36",
+        id: 1325431712406179962n
+    },
+    Prince527: {
+        name: "Prince527",
+        id: 364105797162237952n
+    },
+    Star123451: {
+        name: "Star123451",
+        id: 1037526188039618560n
+    },
+    ZcraftElite: {
+        name: "ZcraftElite",
+        id: 926788037785047050n
+    },
+    benjii: {
+        name: "Benjii",
+        id: 463702169443368970n
+    },
+    dev0xz02: {
+        name: "dev0xz02",
+        id: 1135547862533550141n
+    },
+    greyxp1: {
+        name: "greyxp1",
+        id: 1233920168196046892n
+    },
+    keircn: {
+        name: "Key",
+        id: 1230319937155760131n
+    },
+    nexpid: {
+        name: "Nexpid",
+        id: 853550207039832084n
+    },
+    pandaptable: {
+        name: "pandaptable",
+        id: 97153209843335168n
+    },
+    qdnx: {
+        name: "qdnx",
+        id: 1374803023506702508n
+    },
+    qouesm: {
+        name: "qouesm",
+        id: 130388483494641664n
+    },
+    tt: {
+        name: "_.tt",
+        id: 497966466617049089n
+    },
+    vmohammad: {
+        name: "vMohammad",
+        id: 840854894881538079n
+    },
     Ven: {
         name: "V",
         id: 343383572805058560n

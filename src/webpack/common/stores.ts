@@ -103,6 +103,7 @@ export let SessionsStore: t.SessionsStore;
 export let UserGuildJoinRequestStore: t.UserGuildJoinRequestStore;
 export let SelfPresenceStore: t.SelfPresenceStore;
 export let MessageRequestStore: t.MessageRequestStore;
+export let QuestStore: t.QuestStore;
 export let GIFPickerViewStore: t.GIFPickerViewStore;
 export let GuildReadStateStore: t.GuildReadStateStore;
 
@@ -180,6 +181,7 @@ waitForStore("SessionsStore", m => SessionsStore = m);
 waitForStore("UserGuildJoinRequestStore", m => UserGuildJoinRequestStore = m);
 waitForStore("SelfPresenceStore", m => SelfPresenceStore = m);
 waitForStore("MessageRequestStore", m => MessageRequestStore = m);
+waitForStore("QuestStore", m => QuestStore = m);
 waitForStore("GIFPickerViewStore", m => GIFPickerViewStore = m);
 waitForStore("GuildReadStateStore", m => GuildReadStateStore = m);
 waitForStore("ThemeStore", m => {

@@ -44,6 +44,7 @@ export * from "./PermissionStore";
 export * from "./PopoutWindowStore";
 export * from "./PresenceStore";
 export * from "./PrivateChannelSortStore";
+export * from "./QuestStore";
 export * from "./ReadStateStore";
 export * from "./ReferencedMessageStore";
 export * from "./RelationshipStore";
