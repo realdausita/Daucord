@@ -19,7 +19,7 @@
 import ErrorBoundary from "@components/ErrorBoundary";
 import { IconComponent, IconProps } from "@utils/types";
 import { Message } from "@vencord/discord-types";
-import type { ComponentType, HTMLProps, ReactElement } from "react";
+import type { ComponentType, HTMLProps, ReactElement, ReactNode } from "react";
 
 import { useSettings } from "./Settings";
 
@@ -88,6 +88,10 @@ function VencordPopoverButtons({ Component, message }: PopoverProps) {
         ));
 
     return <>{elements}</>;
+}
+
+export function _wrapPopoverBar(children: ReactNode[]) {
+    return <>{...children}</>;
 }
 
 export function _buildPopoverElements(
