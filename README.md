@@ -65,6 +65,18 @@ It needs Git and Node.js 18 or newer (pnpm comes via corepack), builds Daucord f
 
 Each release also carries browser builds: `DaucordBrowser-Chromium.zip` and `DaucordBrowser-Firefox.zip` (unzip and load them as unpacked extensions) and `Daucord.user.js`, a userscript for Tampermonkey or Violentmonkey. Desktop-only plugins are excluded from the web build.
 
+## Discord Phoenix (unofficial installer)
+
+Releases also carry `DaucordPhoenix-Setup.exe`, a small standalone installer for Discord Phoenix, Discord's new native app. It is not made by Discord and it does not mod Phoenix: it downloads the pinned Phoenix build in `phoenix/pin.json` from Discord's own servers, verifies its size and SHA-256, unpacks it to `%LOCALAPPDATA%\Programs\Discord Phoenix`, and adds shortcuts plus an Apps & features entry. Discord only lets accounts in its Phoenix alpha past the start screen, and this installer does not change that.
+
+```bat
+DaucordPhoenix-Setup.exe --status
+DaucordPhoenix-Setup.exe --install [--no-desktop] [--start]
+DaucordPhoenix-Setup.exe --uninstall [--quiet]
+```
+
+To build it yourself, build the unpacker from `phoenix/unpacker` with Cargo, then run `phoenix/build.ps1`.
+
 ## Settings from Vencord or Equicord
 
 Daucord keeps its files in `%APPDATA%\Daucord`. It does not touch Vencord's or Equicord's folders.
