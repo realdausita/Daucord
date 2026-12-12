@@ -50,7 +50,12 @@ const settings = definePluginSettings({
             { label: "Bottom right", value: "bottom-right" },
             { label: "Top center", value: "top-center" }
         ],
-        onChange: applyStyle
+        onChange: resetCustomPosition
+    },
+    customPosition: {
+        type: OptionType.STRING,
+        description: "Custom position saved automatically when you drag the bar (double-click the bar to reset)",
+        default: ""
     },
     showGpu: {
         type: OptionType.BOOLEAN,
@@ -117,6 +122,37 @@ function makeSegment(label: string) {
     return { wrap, value };
 }
 
+function onBarPointerDown(e: PointerEvent) {
+    if (!bar || e.button !== 0) return;
+    const rect = bar.getBoundingClientRect();
+    const offsetX = e.clientX - rect.left;
+    const offsetY = e.clientY - rect.top;
+    bar.style.left = rect.left + "px";
+    bar.style.top = rect.top + "px";
+    bar.style.right = "auto";
+    bar.style.bottom = "auto";
+    bar.style.transform = "none";
+
+    const move = (ev: PointerEvent) => {
+        if (!bar) return;
+        const maxX = Math.max(0, window.innerWidth - rect.width);
+        const maxY = Math.max(0, window.innerHeight - rect.height);
+        const x = Math.min(Math.max(0, ev.clientX - offsetX), maxX);
+        const y = Math.min(Math.max(0, ev.clientY - offsetY), maxY);
+        bar.style.left = x + "px";
+        bar.style.top = y + "px";
+    };
+    const up = () => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        if (!bar) return;
+        const r = bar.getBoundingClientRect();
+        settings.store.customPosition = Math.round(r.left) + "," + Math.round(r.top);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+}
+
 function buildBar() {
     bar = document.createElement("div");
     bar.id = "daucord-resource-monitor";
@@ -130,7 +166,8 @@ function buildBar() {
     bar.style.fontSize = "12px";
     bar.style.fontFamily = "\"Segoe UI\", system-ui, sans-serif";
     bar.style.boxShadow = "0 4px 16px rgba(0, 0, 0, 0.35)";
-    bar.style.pointerEvents = "none";
+    bar.style.pointerEvents = "auto";
+    bar.style.cursor = "grab";
     bar.style.userSelect = "none";
 
     const ram = makeSegment("RAM");
@@ -145,7 +182,26 @@ function buildBar() {
     fpsValue = fpsSeg.value;
 
     bar.append(ram.wrap, cpu.wrap, gpu.wrap, fpsSeg.wrap);
+    bar.addEventListener("pointerdown", onBarPointerDown);
+    bar.addEventListener("dblclick", () => {
+        settings.store.customPosition = "";
+        applyStyle();
+    });
     document.body.appendChild(bar);
+    applyStyle();
+}
+
+function parseCustomPosition() {
+    const parts = settings.store.customPosition.split(",");
+    if (parts.length !== 2) return null;
+    const x = Number(parts[0]);
+    const y = Number(parts[1]);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    return { x, y };
+}
+
+function resetCustomPosition() {
+    settings.store.customPosition = "";
     applyStyle();
 }
 
@@ -162,6 +218,15 @@ function applyStyle() {
     bar.style.top = pos.top ?? "";
     bar.style.bottom = pos.bottom ?? "";
     bar.style.transform = pos.transform ?? "";
+
+    const custom = parseCustomPosition();
+    if (custom) {
+        bar.style.left = custom.x + "px";
+        bar.style.top = custom.y + "px";
+        bar.style.right = "auto";
+        bar.style.bottom = "auto";
+        bar.style.transform = "none";
+    }
 
     bar.querySelectorAll(".daucord-resource-monitor-label").forEach(el => {
         (el as HTMLElement).style.color = theme.label;
