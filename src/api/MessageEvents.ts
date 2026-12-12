@@ -52,6 +52,13 @@ export interface SendMessageOptions extends MessageContentOptions {
     };
     location: string;
     stickerIds?: string[];
+    /** Files to upload with the message, sent along with the draft's own uploads */
+    attachmentsToUpload?: CloudUpload[];
+    alsoForwardToChannelId?: string;
+
+    // If you end up using these, update their type
+    scheduledTimestamp?: unknown;
+    mediaMention?: unknown;
 }
 
 export interface SendMessageProps {
@@ -69,7 +76,7 @@ export type MessageEditListener = (channelId: string, messageId: string, message
 const sendListeners = new Set<MessageSendListener>();
 const editListeners = new Set<MessageEditListener>();
 
-export async function _handlePreSend(channelId: string, messageObj: MessageObject, options: SendMessageOptions, props: SendMessageProps, contentOptions: MessageContentOptions) {
+export async function _handlePreSend(channelId: string, messageObj: MessageObject, options: SendMessageOptions, props: SendMessageProps, contentOptions?: MessageContentOptions) {
     options = { ...contentOptions, ...options };
 
     for (const listener of sendListeners) {
