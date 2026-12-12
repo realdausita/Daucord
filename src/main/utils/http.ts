@@ -58,6 +58,14 @@ export async function fetchBuffer(url: Url, options?: RequestInit) {
     return Buffer.from(buf);
 }
 
+/** For natives that only ever read a few known hosts (ported from Endcord). */
+export function parseAllowedUrl(url: string, hosts: readonly string[]) {
+    const parsed = URL.parse(url);
+    if (parsed?.protocol !== "https:" || !hosts.includes(parsed.hostname)) throw new Error("Disallowed URL");
+
+    return parsed;
+}
+
 export async function downloadToFile(url: Url, path: string, options?: RequestInit) {
     const res = await checkedFetch(url, options);
     if (!res.body) {

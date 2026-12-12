@@ -1,6 +1,6 @@
 # Daucord plugins
 
-All 640 bundled plugins. Generated from the plugin sources; regenerate with `pnpm generatePluginJson dist/plugins.json dist/plugin-readmes.json` followed by `node scripts/renderPluginsMd.mjs` before a release.
+All 642 bundled plugins. Generated from the plugin sources; regenerate with `pnpm generatePluginJson dist/plugins.json dist/plugin-readmes.json` followed by `node scripts/renderPluginsMd.mjs` before a release.
 
 | Plugin | Description | Default | Authors |
 | --- | --- | --- | --- |
@@ -26,6 +26,7 @@ All 640 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | AntiRickroll | Adds a small warning under messages that link to the famous rickroll video, so you do not click it by surprise. It only knows the original video, not copies or links hidden behind link shorteners. |  | Daucord |
 | AntiSnitch | Alerts you with a sound and toast whenever selected users start typing in your current channel. |  | Daucord |
 | AntiSoap (hideSoap) | basically hide all messages from j*ws |  | Daucord |
+| AppleMusicRichPresence | Shows what you're playing in Apple Music as your Discord activity. |  | rootpoi, kraethis, ewlle |
 | AtSomeone | Mention a random member of the channel |  | Daucord |
 | AutoBackup | Create local JSON backups of Daucord settings on an interval |  | Daucord |
 | AutoDisconnectAndAutoMute | Automatically disconnect or mute selected users from voice channels |  | Daucord |
@@ -251,6 +252,7 @@ All 640 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | FullUserInChatbox | Makes the user mention in the chatbox have more functionalities, like left/right clicking |  | Daucord |
 | FullVCPFP | Makes avatars take up the entire vc tile |  | Daucord |
 | GameActivityToggle | Adds a button next to the mic and deafen button to toggle game activity. Right click it to toggle Spotify activity. |  | Nuckyz, RuukuLada |
+| GameMode | While you play, caps how often Discord redraws, pauses its animations and gives cached memory back |  | rootpoi |
 | GatewayLogger | logs gateway events to the console |  | zastix, Death |
 | Ghosted | A cute ghost will appear if you don't answer their DMs |  | Daucord |
 | GhostPingAlert | Tells you who pinged you and what they said when they delete the message (or edit the ping out) before you see it |  | Daucord |

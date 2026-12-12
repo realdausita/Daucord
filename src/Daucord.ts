@@ -34,6 +34,7 @@ export { PlainSettings, Settings };
 import { enableStyle, initStyles } from "@api/Styles";
 import { openSettingsTabModal, UpdaterTab } from "@components/settings";
 import { debounce } from "@shared/debounce";
+import { installFrameLimiter } from "@utils/frameLimiter";
 import { StartAt } from "@utils/types";
 import { SettingsRouter } from "@webpack/common";
 
@@ -201,6 +202,8 @@ async function init() {
             );
     }
 }
+
+if (IS_DISCORD_DESKTOP) installFrameLimiter();
 
 initPluginManager();
 initStyles();
