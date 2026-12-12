@@ -6,6 +6,7 @@
 
 import "./style.css";
 
+import ErrorBoundary from "@components/ErrorBoundary";
 import { InfoIcon } from "@components/Icons";
 import { Devs } from "@utils/constants";
 import { openUserProfile } from "@utils/discord";
@@ -61,17 +62,17 @@ export default definePlugin({
                 {
                     // tip gets inserted in the name container
                     match: /(profile:\i\}\))/,
-                    replace: "$1,$self.RenderTip(arguments[0]?.invite?.expires_at)"
+                    replace: "$1,$self.renderTip({expires_at:arguments[0]?.invite?.expires_at})"
                 },
                 {
                     // header gets inserted beside it
                     match: /(?<=\]\}\),)(?=.{0,15}onlineCount:\i\.onlineCount)/,
-                    replace: "$self.Header(arguments[0]?.invite?.inviter,arguments[0]?.profile?.name),"
-                }
+                    replace: "$self.renderHeader({inviter:arguments[0]?.invite?.inviter,guildName:arguments[0]?.profile?.name}),"
+                },
             ]
         },
     ],
-    RenderTip(expires_at: string) {
+    renderTip: ErrorBoundary.wrap(({ expires_at }: { expires_at: string; }) => {
         if (!expires_at) return null;
         const timestamp = <>{Parser.parse(`<t:${Math.round(new Date(expires_at).getTime() / 1000)}:R>`)}</>;
         const tooltipText = (
@@ -93,8 +94,8 @@ export default definePlugin({
                 )}
             </Tooltip>
         );
-    },
-    Header(inviter: User | undefined, guildName: string) {
+    }, { noop: true }),
+    renderHeader: ErrorBoundary.wrap(({ inviter, guildName }: { inviter: User | undefined; guildName: string; }) => {
         if (!inviter) return null;
 
         const userId = UserStore.getCurrentUser().id;
@@ -117,7 +118,7 @@ export default definePlugin({
                 </div>
             </div>
         );
-    },
+    }, { noop: true }),
     Lurkable: (guild?: Guild) => {
         if (!guild) return null;
         return new Set(guild.features).has("DISCOVERABLE") ? () => lurk(guild.id) : null;

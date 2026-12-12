@@ -100,19 +100,21 @@ export default definePlugin({
         },
     ],
 
-    MentionTooltip({ Component, vcProps, ...props }) {
-        return withTooltip(Component, props, vcProps.messageId, vcProps.channelId);
-    },
+    MentionTooltip: ErrorBoundary.wrap(({ Component, vcProps, ...props }) => {
+        return withTooltip(Component, props, vcProps?.messageId, vcProps?.channelId);
+    }, { noop: true }),
 
-    ReplyTooltip({ Component, vcProps, ...props }) {
-        const mess = vcProps.baseMessage.messageReference;
-        return withTooltip(Component, props, mess?.message_id, mess?.channel_id);
-    },
+    ReplyTooltip: ErrorBoundary.wrap(({ Component, vcProps, ...props }) => {
+        const messageReference = vcProps?.baseMessage?.messageReference;
+        if (!messageReference) return <Component {...props} />;
+        return withTooltip(Component, props, messageReference?.message_id, messageReference?.channel_id);
+    }, { noop: true }),
 
-    ForwardTooltip({ Component, vcProps, ...props }) {
-        const mess = vcProps.message.messageReference;
-        return withTooltip(Component, props, mess?.message_id, mess?.channel_id);
-    },
+    ForwardTooltip: ErrorBoundary.wrap(({ Component, vcProps, ...props }) => {
+        const messageReference = vcProps?.message?.messageReference;
+        if (!messageReference) return <Component {...props} />;
+        return withTooltip(Component, props, messageReference?.message_id, messageReference?.channel_id);
+    }, { noop: true }),
 });
 
 function withTooltip(Component, props, messageId, channelId) {

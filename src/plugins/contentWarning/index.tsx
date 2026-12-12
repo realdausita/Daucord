@@ -8,6 +8,7 @@ import "./styles.css";
 
 import { DataStore } from "@api/index";
 import { definePluginSettings } from "@api/Settings";
+import ErrorBoundary from "@components/ErrorBoundary";
 import { Flex } from "@components/Flex";
 import { HeadingTertiary } from "@components/Heading";
 import { DeleteIcon } from "@components/Icons";
@@ -170,7 +171,9 @@ export default definePlugin({
 
     modify(message, child) {
         if (triggerWords.some(w => safeMatchesRegex(message.content, w))) {
-            return <TriggerContainer child={child} />;
+            return <ErrorBoundary noop><TriggerContainer child={child} /></ErrorBoundary>;
+        } else {
+            return child;
         }
             return child;
 

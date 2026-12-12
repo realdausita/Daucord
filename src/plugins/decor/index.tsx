@@ -62,7 +62,7 @@ export default definePlugin({
             ]
         },
         {
-            find: "showPending:!0,avatarDecorationOverride:",
+            find: "isPreviewingMainProfileFallback:",
             replacement: [
                 // Get the decoration tile preview
                 {

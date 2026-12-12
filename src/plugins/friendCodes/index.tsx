@@ -5,6 +5,7 @@
  */
 
 import { migrateRemovedPlugin } from "@api/Settings";
+import ErrorBoundary from "@components/ErrorBoundary";
 import { Devs } from "@utils/constants";
 import definePlugin from "@utils/types";
 
@@ -29,6 +30,6 @@ export default definePlugin({
     ],
 
     get FriendCodesPanel() {
-        return <FriendCodesPanel />;
+        return <ErrorBoundary noop><FriendCodesPanel /></ErrorBoundary>;
     }
 });

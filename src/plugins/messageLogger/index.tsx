@@ -42,6 +42,7 @@ interface MLMessage extends Message {
     deleted?: boolean;
     editHistory?: { timestamp: Date; content: string; }[];
     firstEditTimestamp?: Date;
+    diffViewDisabled?: boolean;
 }
 
 interface MLAttachment extends MessageAttachment {
@@ -275,35 +276,155 @@ function parsePart(text: string, message: Message) {
     });
 }
 
-function renderDiff(parts: DiffPart[], message: Message) {
-    const renderPart = (part: DiffPart, key: any) => (
-        <span key={key} className={part.type === "unchanged" ? undefined : `messagelogger-diff-${part.type}`}>
-            {parsePart(part.text, message)}
-        </span>
-    );
+// track messages where the user disabled diffs for this session
+const disabledDiffMessages = new Set<string>();
 
-    if (!settings.store.separatedDiffs) return parts.map(renderPart);
+function scheduleMicrotask(fn: () => void) {
+    if (typeof queueMicrotask === "function") queueMicrotask(fn);
+    else setTimeout(fn, 0);
+}
+
+function applyAggregatedCustomContent(message: Message, key: string, nodes: React.ReactNode) {
+    const payload = {
+        __messageloggerDiff: true,
+        __messageloggerDiffKey: key,
+        content: <div key={key}>
+            {nodes}
+        </div>
+    };
+
+    const existingKey = (message as any).customRenderedContent?.__messageloggerDiffKey;
+    const shouldCommit = existingKey !== key;
+
+    (message as any).__messageloggerLastAppliedKey = key;
+    (message as any).customRenderedContent = payload;
+
+    scheduleMicrotask(() => {
+        if ((message as any).__messageloggerLastAppliedKey !== key) return;
+        (message as any).customRenderedContent = payload;
+        if (shouldCommit) {
+            updateMessage(message.channel_id, message.id, { customRenderedContent: payload });
+        }
+    });
+}
+
+function clearCustomRenderedContent(message: Message) {
+    const existing = (message as any).customRenderedContent;
+    if (!existing?.__messageloggerDiff) return;
+
+    const lastKey = (message as any).__messageloggerLastAppliedKey;
+    delete (message as any).__messageloggerLastAppliedKey;
+    delete (message as any).customRenderedContent;
+
+    scheduleMicrotask(() => {
+        const current = (message as any).customRenderedContent;
+        if (current?.__messageloggerDiff) return;
+        const currentKey = (message as any).__messageloggerLastAppliedKey;
+        if (typeof currentKey === "string" && currentKey !== lastKey) return;
+        updateMessage(message.channel_id, message.id, { customRenderedContent: null });
+    });
+}
+
+function createDiffSegment(part: DiffPart, message: Message, key: React.Key, highlightType?: "removed" | "added") {
+    const parsedContent = Parser.parse(part.text, true, {
+        channelId: message.channel_id,
+        messageId: message.id,
+        allowLinks: true,
+        allowHeading: true,
+        allowList: true,
+        allowEmojiLinks: true,
+        viewingChannelId: SelectedChannelStore.getChannelId(),
+    });
+
+    let className: string | undefined;
+    if (part.type === "added" || part.type === "removed") {
+        if (!highlightType || highlightType === part.type) {
+            className = `messagelogger-diff-${part.type}`;
+        }
+    }
 
     return (
-        <div className="messagelogger-diff-view">
-            {parts.some(p => p.type === "removed") && (
-                <div className="messagelogger-diff-original">
-                    {parts.map((p, i) => p.type === "removed" ? renderPart(p, `r${i}`) : null)}
-                </div>
-            )}
-            {parts.some(p => p.type === "added") && (
-                <div className="messagelogger-diff-updated">
-                    {parts.map((p, i) => p.type === "added" ? renderPart(p, `a${i}`) : null)}
-                </div>
-            )}
-            {parts.filter(p => p.type === "unchanged").map((p, i) => renderPart(p, `u${i}`))}
-        </div>
+        <span key={key} className={className}>
+            {parsedContent}
+        </span>
     );
 }
 
+function renderDiffParts(diffParts: DiffPart[], message: Message) {
+    return diffParts.map((part, index) => createDiffSegment(part, message, index));
+}
+
+function buildViewSegments(diffParts: DiffPart[], view: "original" | "updated"): DiffPart[] {
+    const segments: DiffPart[] = [];
+
+    for (const part of diffParts) {
+        if ((view === "original" && part.type === "added") || (view === "updated" && part.type === "removed")) {
+            continue;
+        }
+        const last = segments[segments.length - 1];
+        if (last && last.type === part.type) {
+            last.text += part.text;
+        } else {
+            segments.push({ ...part });
+        }
+    }
+
+    return segments;
+}
+
+const DIFF_BREAKING_MARKDOWN_RE = /`|~~|\|\||\*|_|\[[^\]]*\]\([^)]*\)|^\s*(?:#{1,3} |-# |>>> |> |[-*] |\d+\. )/m;
+
+function diffWouldBreakMarkdown(previous: string, current: string): boolean {
+    return DIFF_BREAKING_MARKDOWN_RE.test(previous) || DIFF_BREAKING_MARKDOWN_RE.test(current);
+}
+
 export function parseEditContent(content: string, message: Message, previousContent?: string) {
-    if (previousContent && content !== previousContent && settings.store.showEditDiffs) {
-        return renderDiff(createMessageDiff(content, previousContent), message);
+    const perMessageDiffEnabled = !disabledDiffMessages.has(message.id);
+    const aggregatedState = (message as any).__messageloggerAggregated as undefined | {
+        key: string;
+        aggregatedNodes: React.ReactNode;
+    };
+    if (previousContent && content !== previousContent && settings.store.showEditDiffs && perMessageDiffEnabled && !diffWouldBreakMarkdown(previousContent, content)) {
+        const diffParts = createMessageDiff(content, previousContent);
+        const originalSegments = buildViewSegments(diffParts, "original");
+        const updatedSegments = buildViewSegments(diffParts, "updated");
+        const useSeparatedDiffs = settings.store.separatedDiffs;
+
+        if (useSeparatedDiffs) {
+            const highlightCurrent = previousContent === message.content;
+
+            if (highlightCurrent) {
+                if (aggregatedState) {
+                    applyAggregatedCustomContent(message, aggregatedState.key, aggregatedState.aggregatedNodes);
+                } else {
+                    const diffKey = `${message.id}:current:${message.content}:${message.editedTimestamp?.valueOf?.() ?? 0}`;
+                    applyAggregatedCustomContent(message, diffKey, renderDiffParts(updatedSegments, message));
+                }
+            } else if (!aggregatedState && (message as any).customRenderedContent?.__messageloggerDiff) {
+                clearCustomRenderedContent(message);
+            }
+
+            return (
+                <div className="messagelogger-diff-view" >
+                    {originalSegments.length ? (
+                        <div className="messagelogger-diff-original">
+                            {renderDiffParts(originalSegments, message)}
+                        </div>
+                    ) : null}
+                    {!highlightCurrent && updatedSegments.length ? (
+                        <div className="messagelogger-diff-updated">
+                            {renderDiffParts(updatedSegments, message)}
+                        </div>
+                    ) : null}
+                </div>
+            );
+        }
+
+        if (!aggregatedState && (message as any).customRenderedContent?.__messageloggerDiff) {
+            clearCustomRenderedContent(message);
+        }
+
+        return renderDiffParts(diffParts, message);
     }
 
     return parsePart(content, message);
@@ -349,30 +470,113 @@ export default definePlugin({
         }
     },
 
-    renderEdits: ErrorBoundary.wrap(({ message }: { message: Message; }) => {
-        const { id: messageId, channel_id: channelId } = message;
-        const editHistory = useStateFromStores(
-            [MessageStore],
-            () => (MessageStore.getMessage(channelId, messageId) as MLMessage | undefined)?.editHistory,
-            [channelId, messageId]
-        );
+    renderEdits: ErrorBoundary.wrap(
+        ({
+            message: { id: messageId, channel_id: channelId },
+        }: {
+            message: Message;
+        }) => {
+            const message = useStateFromStores(
+                [MessageStore],
+                () => MessageStore.getMessage(channelId, messageId) as MLMessage,
+                null,
+                (oldMsg, newMsg) =>
+                    oldMsg?.editHistory === newMsg?.editHistory &&
+                    oldMsg?.diffViewDisabled === newMsg?.diffViewDisabled &&
+                    oldMsg?.content === newMsg?.content &&
+                    (oldMsg?.editedTimestamp?.valueOf?.() ?? 0) === (newMsg?.editedTimestamp?.valueOf?.() ?? 0),
+            );
 
-        return settings.store.inlineEdits && (
-            <>
-                {editHistory?.map((edit, idx) => (
-                    <div key={idx} className="messagelogger-edited">
-                        {parseEditContent(edit.content, message, idx === ((message as MLMessage).editHistory?.length ?? 0) - 1 ? message.content : (message as MLMessage).editHistory?.[idx + 1]?.content)}
-                        <Timestamp
-                            timestamp={edit.timestamp}
-                            isEdited={true}
-                            isInline={false}
-                        >
-                            <span className={MessageClasses.edited}>{" "}({getIntlMessage("MESSAGE_EDITED")})</span>
-                        </Timestamp>
+            const { showEditDiffs, inlineEdits, separatedDiffs } = settings.use(["showEditDiffs", "inlineEdits", "separatedDiffs"]);
+            const history = message.editHistory ?? [];
+            const useAggregatedDiff = inlineEdits && showEditDiffs && separatedDiffs && history.length > 0
+                && !diffWouldBreakMarkdown(history[0].content, message.content);
+
+            if (useAggregatedDiff) {
+                const original = history[0];
+                const diffKey = `${message.id}:${history.length}:${message.content}:${message.editedTimestamp?.valueOf?.() ?? 0}`;
+                let aggregatedState = (message as any).__messageloggerAggregated as undefined | {
+                    key: string;
+                    originalNodes: React.ReactNode;
+                    aggregatedNodes: React.ReactNode;
+                    originalTimestamp: Date;
+                };
+
+                if (!aggregatedState || aggregatedState.key !== diffKey) {
+                    const aggregatedDiff = createMessageDiff(original.content, message.content);
+                    const originalSegments = buildViewSegments(aggregatedDiff, "original");
+                    const aggregatedSegments = buildViewSegments(aggregatedDiff, "updated");
+                    const originalNodes = originalSegments.length
+                        ? renderDiffParts(originalSegments, message)
+                        : Parser.parse(original.content, true, {
+                            channelId: message.channel_id,
+                            messageId: message.id,
+                            allowLinks: true,
+                            allowHeading: true,
+                            allowList: true,
+                            allowEmojiLinks: true,
+                            viewingChannelId: SelectedChannelStore.getChannelId(),
+                        });
+                    const aggregatedNodes = renderDiffParts(aggregatedSegments, message);
+
+                    aggregatedState = {
+                        key: diffKey,
+                        originalNodes,
+                        aggregatedNodes,
+                        originalTimestamp: original.timestamp,
+                    };
+
+                    (message as any).__messageloggerAggregated = aggregatedState;
+                }
+
+                applyAggregatedCustomContent(message, aggregatedState.key, aggregatedState.aggregatedNodes);
+
+                return (
+                    <div key={`diff-aggregated-${messageId}`}>
+                        <div className="messagelogger-edited" key="ml-aggregated-original">
+                            {aggregatedState.originalNodes}
+                            <Timestamp
+                                timestamp={aggregatedState.originalTimestamp}
+                                isEdited={true}
+                                isInline={false}
+                            >
+                                <span className={MessageClasses.edited}>{" "}({getIntlMessage("MESSAGE_EDITED")})</span>
+                            </Timestamp>
+                        </div>
                     </div>
-                ))}
-            </>
-        );
+                );
+            }
+
+            if ((message as any).__messageloggerAggregated) {
+                delete (message as any).__messageloggerAggregated;
+            }
+
+            if ((message as any).customRenderedContent?.__messageloggerDiff) {
+                clearCustomRenderedContent(message);
+            }
+
+            return inlineEdits && (
+                <div key={disabledDiffMessages.has(messageId) ? `diff-off-${messageId}` : `diff-on-${messageId}`}>
+                    {history.map((edit, idx) => {
+                        const nextContent = idx === history.length - 1
+                            ? message.content
+                            : history[idx + 1]?.content;
+
+                        return (
+                            <div key={idx} className="messagelogger-edited">
+                                {parseEditContent(edit.content, message, nextContent)}
+                                <Timestamp
+                                    timestamp={edit.timestamp}
+                                    isEdited={true}
+                                    isInline={false}
+                                >
+                                    <span className={MessageClasses.edited}>{" "}({getIntlMessage("MESSAGE_EDITED")})</span>
+                                </Timestamp>
+                            </div>
+                        );
+                    })}
+                </div>
+            );
     }, { noop: true }),
 
     makeEdit(newMessage: any, oldMessage: any): any {
@@ -471,7 +675,7 @@ export default definePlugin({
         }
     },
 
-    EditMarker({ message, className, children, ...props }: any) {
+    EditMarker: ErrorBoundary.wrap(({ message, className, children, ...props }: any) => {
         return (
             <span
                 {...props}
@@ -482,7 +686,7 @@ export default definePlugin({
                 {children}
             </span>
         );
-    },
+    }, { noop: true }),
 
     // DELETED_MESSAGE_COUNT: getMessage("{count, plural, =0 {No deleted messages} one {{count} deleted message} other {{count} deleted messages}}")
     // TODO: Find a better way to generate intl messages
@@ -583,7 +787,8 @@ export default definePlugin({
                     replace: "this.customRenderedContent = $1.customRenderedContent," +
                         "this.deleted = $1.deleted || false," +
                         "this.editHistory = $1.editHistory || []," +
-                        "this.firstEditTimestamp = $1.firstEditTimestamp || this.editedTimestamp || this.timestamp,"
+                        "this.firstEditTimestamp = $1.firstEditTimestamp || this.editedTimestamp || this.timestamp," +
+                        "this.diffViewDisabled = $1.diffViewDisabled || false,"
                 }
             ]
         },
@@ -596,7 +801,7 @@ export default definePlugin({
                     // Pass through editHistory & deleted to the "edited message" transformer
                     match: /(?<=null!=\i\.edited_timestamp\)return )\i\(\i,\{reactions:(\i)\.reactions.{0,50}\}\)/,
                     replace:
-                        "Object.assign($&,{ deleted:$1.deleted, editHistory:$1.editHistory, firstEditTimestamp:$1.firstEditTimestamp })"
+                        "Object.assign($&,{ deleted:$1.deleted, editHistory:$1.editHistory, firstEditTimestamp:$1.firstEditTimestamp, diffViewDisabled:$1.diffViewDisabled })"
                 },
                 // just mark deleted attachments as deleted on MESSAGE_UPDATE
                 {
