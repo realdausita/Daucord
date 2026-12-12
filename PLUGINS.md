@@ -435,6 +435,7 @@ All 612 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | ReorderAttachments | Allows you to reorder attachments before sending them |  | Daucord |
 | RepeatMessages | Allows you to repeat messages quickly. If you hold shift while clicking the Repeat option, it will reply to the message. |  | Daucord |
 | ReplaceGoogleSearch | Replaces the Google search with different Engine(s) |  | Moxxie, Ethan |
+| ResourceMonitor | Small bar showing Discord's RAM and CPU usage, GPU process usage and renderer FPS, with configurable refresh rate, theme and position |  | Daucord |
 | ReplyChain | Right-click a reply to see the whole conversation it answers, from the first message down, in one window. |  | Daucord |
 | ReplyPingControl | Control whether to always or never get pinged on message replies, with whitelist and blacklist features |  | Daucord |
 | ReplyTimestamp | Shows a timestamp on replied-message previews |  | Kyuuhachi |

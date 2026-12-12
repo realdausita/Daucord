@@ -1,0 +1,39 @@
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Daucord contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+import { app, IpcMainInvokeEvent } from "electron";
+
+export interface ResourceMetrics {
+    cpuPercent: number;
+    memoryMB: number;
+    gpuMemoryMB: number;
+    gpuCpuPercent: number;
+    processCount: number;
+}
+
+export function getMetrics(_event: IpcMainInvokeEvent): ResourceMetrics {
+    let cpuPercent = 0;
+    let memoryMB = 0;
+    let gpuMemoryMB = 0;
+    let gpuCpuPercent = 0;
+    let processCount = 0;
+
+    try {
+        for (const metrics of app.getAppMetrics()) {
+            processCount++;
+            const cpu = metrics.cpu?.percentCPUUsage ?? 0;
+            const memMB = (metrics.memory?.workingSetSize ?? 0) / 1024;
+            cpuPercent += cpu;
+            memoryMB += memMB;
+            if (metrics.type === "GPU") {
+                gpuMemoryMB += memMB;
+                gpuCpuPercent += cpu;
+            }
+        }
+    } catch { }
+
+    return { cpuPercent, memoryMB, gpuMemoryMB, gpuCpuPercent, processCount };
+}
