@@ -392,7 +392,7 @@ All 701 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | MotionBlur | Adds lightweight, hardware-accelerated 60+ FPS motion blur across the entire Discord app during scrolling and navigation. |  | Daucord |
 | Moyai | Plays a 🗿 sound effect whenever a moyai emoji is sent, reacted, or used as a voice effect in your current channel. |  | Daucord |
 | MusicalThemes | Automatically changes Discord's theme colors based on the currently playing song's album artwork. Works with Spotify and YouTube Music. |  | Zarak |
-| MusicControls | Music Controls and Lyrics for multiple services |  | Daucord, Daucord, Daucord |
+| MusicControls | Music Controls and Lyrics for multiple services. ⚠️ While SpotifyControls is enabled, this plugin's account panel player is skipped automatically so the two do not clash (DaucordSpotifyLyrics docks into SpotifyControls). |  | Daucord, Daucord, Daucord |
 | MusicRichPresence | Rich Presence for Last.FM/Listenbrainz |  | rini, V, angelcube, RuiNtD, blahaj.zip, archer_uwu |
 | MutedServersActivityBadge | Keeps the servers activity badge visible even when server is muted. |  | NiNoX |
 | MutualGroupDMs | Shows mutual group dms in profiles |  | amia |
@@ -404,7 +404,7 @@ All 701 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | NewUserIndicator | Puts a small "New" mark next to the name of accounts that were created only a few days ago. Fresh accounts are common among spammers and scammers. The mark is a hint, not proof of anything. |  | Daucord |
 | NicknameHistory | Tracks username, display name, and per-server nickname changes over time, stored locally on your own computer. |  | Daucord |
 | NoAppsAllowed | Restores a bot's original tag in places Discord replaces it. |  | Daucord, Daucord |
-| NoBlockedMessages | Hides all blocked/ignored messages from chat completely |  | rushii, Samu, jamesbt365 |
+| NoBlockedMessages | Hide all blocked/ignored messages from chat completely. |  | rushii, Samu, jamesbt365, Elvyra, Etorix |
 | NoBulletPoints | Stops the chat input from turning lines into Markdown bullet points. |  | Daucord |
 | NoDefaultHangStatus | Disable the default hang status when joining voice channels |  | D3SOX |
 | NoDevtoolsWarning | Disables the 'HOLD UP' banner in the console. As a side effect, also prevents Discord from hiding your token, which prevents random logouts. |  | V |
@@ -582,7 +582,7 @@ All 701 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | SpoilerShield | Blurs messages that mention words you pick (a show, a game, a person) until you hover them. Spoiler-free scrolling |  | Daucord |
 | SpoofUsername | Spoof your own username locally with a management panel in the header. |  | feelslove |
 | SpotifyActivityToggle | Adds a toggle button for Spotify activity visibility. |  | Daucord |
-| SpotifyControls | Adds a Spotify player above the account panel |  | V, afn, KraXen72, Av32000, nin0dev |
+| SpotifyControls | Adds a Spotify player above the account panel (MusicControls yields its player to this plugin when both are enabled, since both patch the same panel) |  | V, afn, KraXen72, Av32000, nin0dev |
 | SpotifyCrack | Spotify listen along controls: no auto-pausing in voice chat and optional activity while idling |  | Cynosphere, Nuckyz |
 | SpotifyLyricsStatus | Shows the line of the Spotify song you're listening to as your custom status, in time with the song. Needs Spotify connected to Discord |  | Daucord |
 | SpotifyShareCommands | Share your current Spotify track, album or artist via slash command (/track, /album, /artist) |  | katlyn |
@@ -632,7 +632,7 @@ All 701 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | TriviaAI | A plugin that helps you answer trivia questions using AI. |  | Daucord |
 | TypingFriends | Run /typing to see which of your friends are typing right now, in any server or chat you can see, with a link to where. Discord only tells the client about typing in channels it has loaded, so quiet corners can be missed. |  | Daucord |
 | TypingIndicator | Adds an indicator if someone is typing on a channel. |  | Nuckyz, fawn, Sqaaakoi |
-| TypingTweaks | Show avatars and role colours in the typing indicator |  | zt, sadan |
+| TypingTweaks | Show avatars and role colours in the typing indicator |  | zt, sadan, MrDiamond |
 | Unindent | Trims leading indentation from codeblocks |  | V |
 | UnitConverter | Converts metric units to Imperial units and vice versa |  | Daucord |
 | UniversalMention | Mention any user, regardless of channel access. |  | Daucord |

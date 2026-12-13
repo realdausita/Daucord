@@ -6,6 +6,7 @@
 
 import "./styles.css";
 
+import { isPluginEnabled } from "@api/PluginManager";
 import { migrateRemovedPlugin } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Devs } from "@utils/constants";
@@ -25,7 +26,7 @@ migrateRemovedPlugin("MusicControls", "SpotifyControls", { settings: { showSpoti
 
 export default definePlugin({
     name: "MusicControls",
-    description: "Music Controls and Lyrics for multiple services ",
+    description: "Music Controls and Lyrics for multiple services. ⚠️ While SpotifyControls is enabled, this plugin's account panel player is skipped automatically so the two do not clash (DaucordSpotifyLyrics docks into SpotifyControls).",
     authors: [Devs.Daucord, Devs.Daucord, Devs.Daucord],
     settings,
     tags: ["Media", "Activity"],
@@ -43,6 +44,10 @@ export default definePlugin({
     patches: [
         {
             find: "#{intl::USER_PROFILE_ACCOUNT_POPOUT_BUTTON_A11Y_LABEL}",
+            // SpotifyControls patches this same AccountPanel call with the same
+            // regex; whichever applies first breaks the other's match. Yield the
+            // whole panel to SpotifyControls when it is enabled.
+            predicate: () => !isPluginEnabled("SpotifyControls"),
             replacement: {
                 // react.jsx)(AccountPanel, { ..., showTaglessAccountPanel: blah })
                 match: /(?<=\i\.jsxs?\)\()(\i),{(?=[^}]*?userTag:\i,occluded:)/,

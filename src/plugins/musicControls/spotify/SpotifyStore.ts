@@ -155,7 +155,7 @@ export const SpotifyStore = proxyLazyWebpack(() => {
         }
 
         _req(method: "post" | "get" | "put", route: string, data: any = {}) {
-            if (this.device?.is_active)
+            if (this.device?.is_active && this.device.id)
                 (data.query ??= {}).device_id = this.device.id;
 
             const { socket } = SpotifySocket.getActiveSocketAndDevice();
@@ -183,6 +183,39 @@ export const SpotifyStore = proxyLazyWebpack(() => {
             store.emitChange();
         }
     });
+
+    // If playback was already running when this store was created, Discord may
+    // not replay the last SPOTIFY_PLAYER_STATE, leaving the player empty until
+    // the next track change. Seed the track from the current activity instead.
+    try {
+        const activity: any = (SpotifySocket as any).getActivity?.();
+        const { start, end } = activity?.timestamps ?? {};
+        if (activity?.details && start && end && !store.track) {
+            store.track = {
+                id: activity.sync_id ?? activity.details,
+                name: activity.details,
+                duration: end - start,
+                isLocal: false,
+                album: {
+                    id: "",
+                    name: activity.assets?.large_text ?? "",
+                    image: { height: 0, width: 0, url: "" }
+                },
+                artists: String(activity.state ?? "").split("; ").filter(Boolean).map(name => ({
+                    id: "",
+                    href: "",
+                    name,
+                    type: "",
+                    uri: ""
+                }))
+            };
+            const res: any = SpotifySocket.getActiveSocketAndDevice?.();
+            if (res?.socket && !store.device) store.device = { id: "", is_active: true };
+            store.isPlaying = true;
+            store.position = Math.min(end - start, Math.max(0, Date.now() - start));
+            store.emitChange();
+        }
+    } catch { }
 
     return store;
 });
