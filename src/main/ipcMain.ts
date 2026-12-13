@@ -29,7 +29,7 @@ import { release } from "os";
 import { join } from "path";
 
 import { registerCspIpcHandlers } from "./csp/manager";
-import { trimAndMeasure } from "./memoryTrim";
+import { initIdleTrim, trimAndMeasure } from "./memoryTrim";
 import { getThemeInfo, stripBOM, UserThemeHeader } from "./themes";
 import { ALLOWED_PROTOCOLS, QUICK_CSS_PATH, SETTINGS_DIR, THEMES_DIR } from "./utils/constants";
 import { ensureSafePath } from "./utils/ensureSafePath";
@@ -75,6 +75,8 @@ ipcMain.handle(IpcEvents.TRIM_MEMORY, ({ sender }) => {
     const win = BrowserWindow.fromWebContents(sender);
     return win ? trimAndMeasure(win) : 0;
 });
+
+initIdleTrim();
 
 ipcMain.handle(IpcEvents.OPEN_EXTERNAL, (_, url) => {
     try {

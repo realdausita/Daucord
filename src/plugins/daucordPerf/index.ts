@@ -8,6 +8,7 @@ import { definePluginSettings,Settings } from "@api/Settings";
 import { managedStyleRootNode } from "@api/Styles";
 import { Devs } from "@utils/constants";
 import { createAndAppendStyle } from "@utils/css";
+import { setFrameRate } from "@utils/frameLimiter";
 import definePlugin, { OptionType } from "@utils/types";
 
 let style: HTMLStyleElement | null = null;
@@ -27,6 +28,17 @@ const settings = definePluginSettings({
         type: OptionType.STRING,
         description: "Values saved by the preset for restoration",
         default: ""
+    },
+    frameRateLimit: {
+        type: OptionType.SELECT,
+        description: "Cap how often Discord redraws its interface (video and streams keep their own speed)",
+        options: [
+            { label: "Off", value: 0, default: true },
+            { label: "30 FPS", value: 30 },
+            { label: "60 FPS", value: 60 },
+            { label: "120 FPS", value: 120 }
+        ],
+        onChange: applyFrameRateLimit
     },
     disableAnimations: {
         type: OptionType.BOOLEAN,
@@ -111,6 +123,7 @@ const PRESET_TARGETS: Record<string, Record<string, unknown>> = {
 };
 
 const PRESET_OWN = {
+    frameRateLimit: 60,
     disableAnimations: true,
     hideTypingIndicators: true,
     hideAvatarDecorations: true,
@@ -157,6 +170,11 @@ function applyPreset(mode: string) {
     }
 
     setCss();
+    applyFrameRateLimit();
+}
+
+function applyFrameRateLimit() {
+    setFrameRate(settings.store.frameRateLimit || 0);
 }
 
 function checkMemory() {
@@ -276,22 +294,23 @@ function setCss() {
 
 export default definePlugin({
     name: "DaucordPerf",
-    description: "Daucord performance mode: trim animations and decorative effects for lower CPU, GPU and RAM usage",
+    description: "Daucord performance mode: trim animations, decorative effects and interface frame rate for lower CPU, GPU and RAM usage",
     tags: ["Appearance", "Utility"],
     authors: [Devs.Daucord],
-    enabledByDefault: true,
     requiresRestart: false,
     settings,
 
     start() {
         style = createAndAppendStyle("DaucordPerf", managedStyleRootNode);
         setCss();
+        applyFrameRateLimit();
         watchMemory();
     },
 
     stop() {
         if (memoryWatch) window.clearInterval(memoryWatch);
         memoryWatch = 0;
+        setFrameRate(0);
         style?.remove();
         style = null;
     }

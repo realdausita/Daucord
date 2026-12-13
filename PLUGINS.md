@@ -168,7 +168,7 @@ All 701 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | DaucordClock | A floating clock widget you can place anywhere. Drag it to reposition |  | Daucord |
 | DaucordCommands | Quick Daucord commands: performance presets, themes and a short status summary |  | Daucord |
 | DaucordMessageTools | Adds a 'Copy Creation Time' option to the message context menu (local, ISO, Unix or Discord markup) | **on** | Daucord |
-| DaucordPerf | Daucord performance mode: trim animations and decorative effects for lower CPU, GPU and RAM usage | **on** | Daucord |
+| DaucordPerf | Daucord performance mode: trim animations, decorative effects and interface frame rate for lower CPU, GPU and RAM usage |  | Daucord |
 | DaucordPluginHealth | Shows failed and slow plugin startups in settings | **on** | Daucord |
 | DaucordProfiles | Save and restore full local Daucord profile snapshots |  | Daucord |
 | DaucordShortcuts | Manage global keyboard shortcuts for command palette actions and custom commands | **on** | Daucord |
