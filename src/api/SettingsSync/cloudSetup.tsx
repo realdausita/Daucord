@@ -20,7 +20,7 @@ export async function checkCloudUrlCsp() {
     if (IS_WEB) return true;
 
     const { host } = getCloudUrl();
-    if (host === "api.vencord.dev") return true;
+    if (host === "cloud.equicord.org" || host === "api.vencord.dev") return true;
 
     if (await VencordNative.csp.isDomainAllowed(Settings.cloud.url, ["connect-src"])) {
         return true;
@@ -33,6 +33,7 @@ export async function checkCloudUrlCsp() {
             subtitle: `${host} has been added to the whitelist. Please restart the app for the changes to take effect.`
         });
     }
+
     return false;
 }
 

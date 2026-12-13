@@ -16,10 +16,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { definePluginSettings } from "@api/Settings";
+import { isPluginEnabled } from "@api/PluginManager";
+import { definePluginSettings, migratePluginToSettings, Settings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
+import { getCustomColorString } from "@plugins/customUserColors";
 import { getNameColor } from "@plugins/editUsers/data";
 import { useUserAvatarURL } from "@plugins/editUsers/images";
+import showMeYourName from "@plugins/showMeYourName";
 import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { openUserProfile } from "@utils/discord";
@@ -48,6 +51,12 @@ const settings = definePluginSettings({
         type: OptionType.BOOLEAN,
         default: true,
         description: "Show a more useful message when several users are typing"
+    },
+    amITyping: {
+        type: OptionType.BOOLEAN,
+        default: false,
+        restartNeeded: true,
+        description: "Shows you if other people can see you typing"
     }
 });
 
@@ -61,7 +70,11 @@ function useTypingUsers(channel: Channel | undefined): User[] {
 
             const myId = AuthenticationStore.getId();
             return Object.keys(TypingStore.getTypingUsers(channel.id))
-                .filter(id => id && id !== myId && !RelationshipStore.isBlockedOrIgnored(id));
+                .filter(id => {
+                    if (!id || RelationshipStore.isBlockedOrIgnored(id)) return false;
+                    if (id === myId) return settings.store.amITyping;
+                    return true;
+                });
         },
         [channel?.id],
         areArraysTheSame
@@ -98,6 +111,15 @@ interface TypingUserProps {
 }
 
 function getDisplayName(user: User, guildId: string | undefined) {
+    if (isPluginEnabled(showMeYourName.name)) {
+        const name = showMeYourName.getTypingMemberListProfilesReactionsVoiceNameText({
+            user,
+            guildId,
+            type: "typingIndicator"
+        });
+        if (name) return name;
+    }
+
     const nickname = guildId
         ? GuildMemberStore.getNick(guildId, user.id)
         : RelationshipStore.getNickname(user.id);
@@ -105,9 +127,20 @@ function getDisplayName(user: User, guildId: string | undefined) {
     return nickname || UsernameUtils.getName(user);
 }
 
+function typingUserColor(guildId: string | undefined, userId: string): string | undefined {
+    if (!settings.store.showRoleColors) return;
+
+    if (Settings.plugins.CustomUserColors.enabled) {
+        const customColor = getCustomColorString(userId, true);
+        if (customColor) return customColor;
+    }
+
+    return guildId ? GuildMemberStore.getMember(guildId, userId)?.colorString : undefined;
+}
+
 const TypingUser = ErrorBoundary.wrap(function TypingUser({ user, guildId }: TypingUserProps) {
     const avatarUrl = useUserAvatarURL(user, guildId, 128);
-    const roleColor = guildId ? GuildMemberStore.getMember(guildId, user.id)?.colorString : undefined;
+    const roleColor = typingUserColor(guildId, user.id);
 
     return (
         <strong
@@ -167,12 +200,14 @@ const TypingUsers = ErrorBoundary.wrap(function TypingUsers({ channel, typingUse
     });
 }, { noop: true });
 
+migratePluginToSettings(true, "TypingTweaks", "AmITyping", "amITyping");
 export default definePlugin({
     name: "TypingTweaks",
     description: "Show avatars and role colours in the typing indicator",
     tags: ["Appearance", "Customisation"],
-    authors: [Devs.zt, Devs.sadan],
+    authors: [Devs.zt, Devs.sadan, Devs.MrDiamond],
     settings,
+    isModified: true,
 
     managedStyle,
 
@@ -182,6 +217,14 @@ export default definePlugin({
             replacement: {
                 match: /"aria-hidden":!0,children:(?=(\i))(?<=\1=.{0,100}?#{intl::MULTIPLE_USERS_TYPING_STRONG}.+?)/,
                 replace: "$&$self.renderTypingUsers({channel:arguments[0]?.channel,typingUsers:arguments[0]?.typingUsers,children:$1}),_children:"
+            }
+        },
+        {
+            find: "this.handleDismissInviteEducation",
+            predicate: () => settings.store.amITyping,
+            replacement: {
+                match: /\i\.default\.getCurrentUser\(\)/,
+                replace: "\"\""
             }
         }
     ],

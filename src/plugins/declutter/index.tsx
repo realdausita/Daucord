@@ -422,7 +422,7 @@ export default definePlugin({
             // Emoji list
             find: "#{intl::EMOJI_PICKER_EXPAND_EMOJI_SECTION}),size:",
             replacement: {
-                match: /(\i)=\i\|\|!\i&&\i.\i.isEmojiCategoryNitroLocked\(\{[^}]*\}\);/,
+                match: /(\i)=!\i&&\(\i\|\|!\i&&\i.\i\.isEmojiCategoryNitroLocked\(\{[^}]*\}\)\);/,
                 replace: "$&$1||",
             },
             predicate: () => settings.store.removeUnavailableEmojiPicker,
