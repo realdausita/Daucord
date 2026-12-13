@@ -1,6 +1,6 @@
 # Daucord plugins
 
-All 648 bundled plugins. Generated from the plugin sources; regenerate with `pnpm generatePluginJson dist/plugins.json dist/plugin-readmes.json` followed by `node scripts/renderPluginsMd.mjs` before a release.
+All 652 bundled plugins. Generated from the plugin sources; regenerate with `pnpm generatePluginJson dist/plugins.json dist/plugin-readmes.json` followed by `node scripts/renderPluginsMd.mjs` before a release.
 
 | Plugin | Description | Default | Authors |
 | --- | --- | --- | --- |
@@ -167,6 +167,7 @@ All 648 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | DecodeBase64 | Decode base64 content of any message and copy the decoded content. |  | Daucord |
 | Decor | Create and use your own custom avatar decorations, or pick your favorite from the presets. |  | Fiery |
 | DefaultStatusForever | Make statuses default to last forever |  | Daucord |
+| DetectBlock | Detects users who have blocked you and warns when they appear in voice channels or group DMs. |  | justjxke, irritably |
 | DevCompanion | Dev Companion Plugin |  | V |
 | DirectFileDownload | Directly download files from Discord instead of opening them in the browser |  | I'm not playing in real life |
 | DisableCallIdle | Disables automatically getting kicked from a DM voice call after 3 minutes and being moved to an AFK voice channel. |  | Nuckyz |
@@ -479,8 +480,10 @@ All 648 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | RPCEditor | Edit the type and content of any Rich Presence |  | Daucord |
 | SaveFavoriteGIFs | Export favorited GIF urls |  | Daucord |
 | SaveUserGifs | Right-click a person and save the GIFs they sent in the open channel to your favorite GIFs. It uses the messages Discord has loaded, so scroll up first to include older ones. Up to 50 at a time. |  | Daucord |
+| ScamLinkDetector | Detects and warns about scam links using the Discord AntiScam database |  | irritably |
 | ScheduledMessages | Schedule messages to be sent at a specific time or after a delay. |  | Daucord, Daucord, Daucord |
 | ScreenRecorder | Adds an option to record your screen and upload the recording to the channel |  | AutumnVN |
+| ScreenShareAlert | Sends native notifications when someone starts sharing their screen in voice. |  | irritably |
 | SearchFix | Fixes the annoying "We dropped the magnifying glass!" error. |  | Daucord |
 | SearchReply | Adds a reply button to search results |  | Syncxv |
 | SecretGuard | Stops a message that looks like it has a token, key, password or card number in it. Press Enter again to send it anyway. |  | Daucord |
@@ -499,6 +502,7 @@ All 648 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | ServerSearch | Navigate your servers better with a quick search button |  | Daucord |
 | SessionStats | Tracks your own Discord habits locally: messages sent, pings, time online and in voice, most active channels (/stats) |  | Daucord |
 | Settings | Adds Settings UI and debug info | required | V, Megumin |
+| ShareClientConfig | Share your Daucord configuration in chat without API keys or other sensitive values. |  | irritably |
 | SharePerms | Multi-user permission sharing with interactive UI. |  | Daucord |
 | ShikiCodeblocks | Brings vscode-style codeblocks into Discord, powered by Shiki |  | Vap0r1ze |
 | ShipCalc | /ship rates the love between two people. |  | Daucord |
