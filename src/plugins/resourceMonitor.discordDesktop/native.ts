@@ -28,11 +28,14 @@ export function getMetrics(_event: IpcMainInvokeEvent): ResourceMetrics {
             // privateBytes (win32) excludes pages shared with other processes; summing plain
             // working sets counts shared Chromium pages once per process and inflates the total.
             const memMB = ((metrics.memory?.privateBytes ?? metrics.memory?.workingSetSize) ?? 0) / 1024;
-            cpuPercent += cpu;
-            memoryMB += memMB;
             if (metrics.type === "GPU") {
+                // Reported in its own segment; counting it in the RAM total as well would
+                // double-count it against the per-process sums in Task Manager.
                 gpuMemoryMB += memMB;
                 gpuCpuPercent += cpu;
+            } else {
+                cpuPercent += cpu;
+                memoryMB += memMB;
             }
         }
     } catch { }
