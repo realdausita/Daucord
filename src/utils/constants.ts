@@ -108,6 +108,10 @@ export const Devs = /* #__PURE__*/ Object.freeze({
         name: "rootpoi",
         id: 1390609041897554050n
     },
+    Zarak: {
+        name: "Zarak",
+        id: 1212639964605718582n
+    },
     kraethis: {
         name: "kraethis",
         id: 904384828143706164n
