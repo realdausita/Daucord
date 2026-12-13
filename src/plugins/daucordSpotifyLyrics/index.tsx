@@ -84,6 +84,7 @@ let lastPlayer: HTMLElement | null = null;
 let spotifyWatch = 0;
 let lastSpotifyConnected = false;
 let lastPlayerStateAt = 0;
+let lastActivityRetryAt = 0;
 
 let expanded = false;
 let dragMoved = false;
@@ -1109,8 +1110,11 @@ function checkSpotify() {
         void applyTrack(null, 0, false);
     } else if (!connected) {
         return;
-    } else if (!song && !wasConnected) {
-        // The socket can appear before Discord sends the first player state.
+    } else if (!song && (!wasConnected || Date.now() - lastActivityRetryAt > 1000)) {
+        // The socket can appear before Discord sends the first player state,
+        // and that state may never be replayed if it fired before we started.
+        // Keep retrying from the activity until a track shows up.
+        lastActivityRetryAt = Date.now();
         readCurrentActivity();
     }
 }
