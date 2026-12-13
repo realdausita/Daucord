@@ -22,5 +22,9 @@ Write-Host "Ikon araci derleniyor..."
 if ($LASTEXITCODE -ne 0) { throw "Derleme basarisiz." }
 
 Write-Host "Ikonlar uretiliyor..."
-& $exe $source "branding"
+if ($args.Length -ge 2) {
+    & $exe $source "branding" $args[1]
+} else {
+    & $exe $source "branding"
+}
 if ($LASTEXITCODE -ne 0) { throw "Ikon uretimi basarisiz." }

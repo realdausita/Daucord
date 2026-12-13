@@ -23,18 +23,19 @@ using System.Runtime.InteropServices;
 
 static class MakeIcons
 {
-    // Panel bounds inside the 1024x1024 master artwork.
-    const int CropX = 181;
-    const int CropY = 182;
-    const int CropW = 665;
-    const int CropH = 660;
-    const float CornerRadius = 168f;
+    // The master artwork is the finished square logo (icon + wordmark in one).
+    const int CropX = 0;
+    const int CropY = 0;
+    const int CropW = 1024;
+    const int CropH = 1024;
+    const float CornerRadius = 190f;
 
-    // Icon-only crop: just the D + C + cat, without the wordmark.
-    const int IconX = 225;
-    const int IconY = 186;
-    const int IconSize = 524;
-    const float IconRadius = 184f;
+    // Icon-only crop: the dark square inside the generated master artwork
+    // (the generator left a white margin around it).
+    const int IconX = 104;
+    const int IconY = 104;
+    const int IconSize = 817;
+    const float IconRadius = 190f;
 
     static GraphicsPath RoundedRect(RectangleF r, float radius)
     {
@@ -62,29 +63,10 @@ static class MakeIcons
         }
     }
 
-    // The master artwork has a "daucord" wordmark under the icon. The app icon
-    // crops it out, so we first replace that band with the panel's own gradient
-    // (sampled from the untouched left/right edges) to avoid a visible patch.
+    // The current master is a single square logo with no separate wordmark
+    // band, so there is nothing to erase before cropping.
     static void EraseWordmark(Bitmap img)
     {
-        const int top = 642;
-        const int bottom = 712;
-        const int left = 192;
-        const int right = 828;
-
-        for (int y = top; y <= bottom; y++)
-        {
-            Color l = img.GetPixel(left, y);
-            Color r = img.GetPixel(right, y);
-            for (int x = left + 1; x < right; x++)
-            {
-                float t = (float)(x - left) / (right - left);
-                int rr = (int)(l.R + (r.R - l.R) * t + 0.5f);
-                int gg = (int)(l.G + (r.G - l.G) * t + 0.5f);
-                int bb = (int)(l.B + (r.B - l.B) * t + 0.5f);
-                img.SetPixel(x, y, Color.FromArgb(rr, gg, bb));
-            }
-        }
     }
 
     static Bitmap Build(string input, int cx, int cy, int cw, int ch, float radius)
@@ -235,7 +217,8 @@ static class MakeIcons
             Console.WriteLine("  + " + Path.GetFileName(ico));
         }
 
-        using (Bitmap wordmark = Master(input))
+        string wordmarkInput = args.Length > 2 ? args[2] : input;
+        using (Bitmap wordmark = Master(wordmarkInput))
         {
             SavePng(wordmark, Path.Combine(outDir, "daucord-wordmark-1024.png"), 1024);
             SavePng(wordmark, Path.Combine(outDir, "daucord-wordmark-512.png"), 512);
