@@ -214,7 +214,19 @@ jobs:
                   DAUCORD_KEY_PASSWORD: android
               run: |
                   VERSION="${{ github.event.release.tag_name || github.ref_name }}"
-                  gradle :app:assembleRelease --stacktrace -PappVersionName="${VERSION#v}" -PappVersionCode="${GITHUB_RUN_NUMBER}"
+                  gradle :app:assembleRelease --stacktrace -PappVersionName="${VERSION#v}" -PappVersionCode="${GITHUB_RUN_NUMBER}" 2>&1 | tee build.log
+
+            - name: Publish build log on failure
+              if: failure()
+              shell: bash
+              run: |
+                  mkdir -p .dbg
+                  tail -n 400 android/build.log > .dbg/android-build.log || true
+                  git config user.name "github-actions[bot]"
+                  git config user.email "github-actions[bot]@users.noreply.github.com"
+                  git add .dbg/android-build.log
+                  git commit -m "ci: android build log" || true
+                  git push origin HEAD:main || true
 
             - name: Stage APK
               run: cp android/app/build/outputs/apk/release/app-release.apk Daucord-Android.apk
