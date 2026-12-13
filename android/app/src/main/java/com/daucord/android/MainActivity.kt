@@ -11,6 +11,7 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebChromeClient.FileChooserParams
 import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
@@ -48,7 +49,7 @@ class MainActivity : ComponentActivity() {
             allowFileAccess = false
             allowContentAccess = false
             mediaPlaybackRequiresUserGesture = false
-            mixedContentMode = WebView.MIXED_CONTENT_NEVER_ALLOW
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         }
 
         CookieManager.getInstance().setAcceptCookie(true)
@@ -132,9 +133,11 @@ class MainActivity : ComponentActivity() {
         if (bundle.isBlank()) return
 
         val script = POLYFILL + "\n" + bundle
-        if (WebViewCompat.isDocumentStartScriptSupported()) {
+        try {
             WebViewCompat.addDocumentStartJavaScript(webView, script, setOf("https://*.discord.com/*"))
-        } else {
+        } catch (e: Exception) {
+            // Older WebView providers do not support document-start scripts;
+            // fall back to injecting on page start.
             fallbackInjection = script
         }
     }
