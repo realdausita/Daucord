@@ -65,6 +65,10 @@ It needs Git and Node.js 18 or newer (pnpm comes via corepack), builds Daucord f
 
 Each release also carries browser builds: `DaucordBrowser-Chromium.zip` and `DaucordBrowser-Firefox.zip` (unzip and load them as unpacked extensions) and `Daucord.user.js`, a userscript for Tampermonkey or Violentmonkey. Desktop-only plugins are excluded from the web build.
 
+## Android
+
+Releases also carry `Daucord-Android.apk`, a small native shell app (single WebView activity, in `android/`) that loads `discord.com` and injects the same web build at document start, like the browser extension does. Sideload it on Android 10 or newer and sign in as usual; your settings and login persist in the app. It is a side project next to the desktop mod, so expect rough edges: no push notifications while the app is closed, voice goes through the regular WebView media permissions, and each APK is signed with a fresh CI key, which means you may need to uninstall the old version before installing a newer one. Alternatively, install `Daucord.user.js` in Firefox Android with Violentmonkey — no APK needed.
+
 ## Discord Phoenix (unofficial installer)
 
 Releases also carry `DaucordPhoenix-Setup.exe`, a small standalone installer for Discord Phoenix, Discord's new native app. It is not made by Discord and it does not mod Phoenix: it downloads the pinned Phoenix build in `phoenix/pin.json` from Discord's own servers, verifies its size and SHA-256, unpacks it to `%LOCALAPPDATA%\Programs\Discord Phoenix`, and adds shortcuts plus an Apps & features entry. Discord only lets accounts in its Phoenix alpha past the start screen, and this installer does not change that.
