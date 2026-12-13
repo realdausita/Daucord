@@ -112,6 +112,14 @@ export const Devs = /* #__PURE__*/ Object.freeze({
         name: "Zarak",
         id: 1212639964605718582n
     },
+    irritably: {
+        name: "irritably",
+        id: 928787166916640838n
+    },
+    justjxke: {
+        name: "justjxke",
+        id: 852558183087472640n
+    },
     kraethis: {
         name: "kraethis",
         id: 904384828143706164n
