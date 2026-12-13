@@ -1,6 +1,6 @@
 # Daucord plugins
 
-All 642 bundled plugins. Generated from the plugin sources; regenerate with `pnpm generatePluginJson dist/plugins.json dist/plugin-readmes.json` followed by `node scripts/renderPluginsMd.mjs` before a release.
+All 648 bundled plugins. Generated from the plugin sources; regenerate with `pnpm generatePluginJson dist/plugins.json dist/plugin-readmes.json` followed by `node scripts/renderPluginsMd.mjs` before a release.
 
 | Plugin | Description | Default | Authors |
 | --- | --- | --- | --- |
@@ -19,6 +19,7 @@ All 642 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | Anammox | A microbial process that plays an important part in the nitrogen cycle |  | Kyuuhachi |
 | Animalese | Plays animal crossing animalese for every message sent (they yap a lot) |  | Daucord |
 | AnonymiseFileNames | Anonymise uploaded file names |  | fawn |
+| AntiBadWords | Use Roblox chat filter directly in Discord! |  | Zarak |
 | AntiDeleteMessage | Automatically resends your messages if someone else deletes them. Messages you delete yourself from this device stay deleted. Cache persisted across restarts. |  | Daucord |
 | AntiMoveDeco | Adds a button to prevent being moved or disconnected from a voice channel. |  | Daucord |
 | AntiNickname | Automatically resets any nickname forcefully assigned to you in a server |  | Daucord |
@@ -319,6 +320,7 @@ All 642 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | LocalTimes | When a message has a time with a time zone in it, like "8pm EST" or "14:00 UTC", shows that time in your own time zone under it. |  | Daucord |
 | LoginWithQR | Lets you sign in on another device by scanning its login QR code, just like on mobile. |  | Daucord, Daucord, Daucord |
 | Lookup IP | Click on an IP address from a message to get information about them. |  | Request |
+| LyricStats | Shows the current line of the song playing on Spotify directly in your Spotify listening activity, instead of your custom status. |  | Zarak |
 | MarkdownTables | Render GitHub-style markdown tables in Discord messages. |  | Daucord |
 | MediaDownloader | Save every image, video and file from a message or a whole channel in one go (right-click → Download). Files land in Downloads › Renuxcord, sorted by server and channel |  | Daucord |
 | MediaPlaybackSpeed | Allows changing the (default) playback speed of media embeds |  | Daucord |
@@ -358,6 +360,7 @@ All 642 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | Morse | Adds a slash command to translate text to and from Morse code. |  | Daucord |
 | MotionBlur | Adds lightweight, hardware-accelerated 60+ FPS motion blur across the entire Discord app during scrolling and navigation. |  | Daucord |
 | Moyai | Plays a 🗿 sound effect whenever a moyai emoji is sent, reacted, or used as a voice effect in your current channel. |  | Daucord |
+| MusicalThemes | Automatically changes Discord's theme colors based on the currently playing song's album artwork. Works with Spotify and YouTube Music. |  | Zarak |
 | MusicControls | Music Controls and Lyrics for multiple services |  | Daucord, Daucord, Daucord |
 | MusicRichPresence | Rich Presence for Last.FM/Listenbrainz |  | rini, V, angelcube, RuiNtD, blahaj.zip, archer_uwu |
 | MutedServersActivityBadge | Keeps the servers activity badge visible even when server is muted. |  | NiNoX |
@@ -522,11 +525,13 @@ All 642 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | SmoothType | Fully customize the cursor caret — transition delay, easing, and color — for a smooth typing animation. |  | Daucord |
 | SmoothUI | Adds soft, configurable animations and transitions to Discord's interface. |  | Daucord |
 | Snipe | /snipe shows the last deleted messages in a channel and /editsnipe what a message said before it was edited. Works for messages that arrive while Discord is open |  | Daucord |
+| SnippetVault | Save, tag, categorize, and rename text/code snippets from a toolbar button next to Help/Inbox. |  | Zarak |
 | SongLink | Adds streaming service buttons below song links |  | nin0dev, Daucord |
 | SortFriends | Sorts friend requests by date of receipt |  | Megumin, Daucord |
 | SortReactions | Sorts reactions by count in chat. |  | Daucord |
 | SoundboardCloner | Copy soundboard sounds from any server you're in (or Discord's defaults) into servers you manage, in bulk, or save them to your PC. Right-click a server and pick Clone Sounds. |  | nolifepops |
 | SoundBoardLogger | Log and download soundboard sounds played in voice chat. |  | Daucord, Daucord, Daucord, Daucord |
+| SpacedOut | Replaces hyphens with spaces in channel names. |  | Zarak |
 | SpaceOut | /spaceout p u t s   s p a c e s   between every letter. |  | Daucord |
 | SplitLargeMessages | Splits oversized messages into Discord-sized chunks before sending. |  | Daucord |
 | SpoilerShield | Blurs messages that mention words you pick (a show, a game, a person) until you hover them. Spoiler-free scrolling |  | Daucord |
@@ -564,6 +569,7 @@ All 642 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | ThemeAttributes | Adds data attributes to various elements for theming purposes |  | V, BoardTM |
 | ThemeLibrary | A library of themes for Endcord. |  | Daucord |
 | ThemeStudio | Design your own Discord colors, corners and glass menus without writing any code | **on** | Daucord |
+| ThreadHider | Hides channel threads and shows them upon hovering over the channel |  | Zarak |
 | TidalEmbeds | Embeds TIDAL songs to make them playable in Discord. |  | Daucord |
 | TimeBarAllActivities | Adds the Spotify time bar to all activities if they have start and end timestamps |  | fawn |
 | Timezones | Shows the local time of users in profiles and message headers |  | Daucord |
