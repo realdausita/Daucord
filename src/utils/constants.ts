@@ -120,6 +120,34 @@ export const Devs = /* #__PURE__*/ Object.freeze({
         name: "justjxke",
         id: 852558183087472640n
     },
+    Sharp: {
+        name: "overtonightdev",
+        id: 740252723160809512n
+    },
+    Dann: {
+        name: "Dann",
+        id: 1124607974594314270n
+    },
+    feelslove: {
+        name: "feelslove",
+        id: 249620332925812736n
+    },
+    MutanPlex: {
+        name: "MutanPlex",
+        id: 506074187014602752n
+    },
+    viciouscal: {
+        name: "viciouscal",
+        id: 883820228360929320n
+    },
+    Chaython: {
+        name: "Chaython",
+        id: 1415804298771824740n
+    },
+    Kittycord: {
+        name: "Kittycord",
+        id: 0n
+    },
     kraethis: {
         name: "kraethis",
         id: 904384828143706164n
