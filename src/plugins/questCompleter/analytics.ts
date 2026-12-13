@@ -1,0 +1,236 @@
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Daucord contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+import { VIDEO_SEGMENT_EMIT_INTERVAL_MS, VIDEO_SEGMENT_MIN_DURATION_SEC } from "@plugins/questCompleter/constants";
+import { getQuestById, isQuestUserStatusCompleted } from "@plugins/questCompleter/quests";
+import type { QuestCompletionContext } from "@plugins/questCompleter/types";
+import { filters, findStoreLazy, mapMangledModuleLazy } from "@webpack";
+
+// Discord's trackQuestEvent helper enriches every event with quest_id, quest_type,
+// application_ids, quest_status and ad session ids before handing it to the science
+// tracker, so we reuse it instead of building the base properties ourselves.
+// Note: this must be looked up via mapMangledModule (module factory code search) —
+// the "[Quest] AnalyticsUtils.track" string lives in a non-exported helper, so
+// findByCode, which only inspects exported functions, can never match it.
+// The mapper picks the av export, the only one building quest_type/quest_status.
+const { av: trackQuestEventFn } = mapMangledModuleLazy("[Quest] AnalyticsUtils.track", {
+    av: (m: any) => typeof m === "function" && Function.prototype.toString.call(m).includes("quest_type:")
+});
+const NetworkStore: any = findStoreLazy("NetworkStore");
+const { TrackedRestAPI } = mapMangledModuleLazy(["trackedActionData:", "request_method:"], {
+    TrackedRestAPI: filters.byProps("post", "delete")
+});
+
+// Event names from Discord's QuestAnalyticsEvents enum
+const QuestVideoAnalyticsEvents = {
+    LOADING_STARTED: "quest_video_loading_started",
+    LOADING_ENDED: "quest_video_loading_ended",
+    TIME_TO_FIRST_FRAME: "quest_video_time_to_first_frame",
+    PROGRESSED: "quest_video_progressed",
+    SEGMENT_WATCHED: "quest_video_segment_watched",
+    MODAL_CLOSED: "quest_video_modal_closed"
+} as const;
+
+// What Discord sends for the HLS level fields while no HLS level is resolved
+const UNRESOLVED_HLS_INFO = {
+    hls_level_index: -100,
+    hls_segment_res_width: -100,
+    hls_segment_res_height: -100
+};
+
+export function buildVideoProgressTrackedActionData(questId: string, timestamp: number) {
+    return {
+        event: "network_action_quest_video_progress",
+        properties: {
+            quest_id: questId,
+            timestamp_sec: String(timestamp),
+            stack_trace: new Error().stack ?? ""
+        }
+    };
+}
+
+// The ordinary RestAPI ignores trackedActionData; Discord's tracked wrapper emits it.
+export function postVideoProgress(questId: string, timestamp: number) {
+    return TrackedRestAPI.post({
+        url: `/quests/${questId}/video-progress`,
+        body: { timestamp },
+        trackedActionData: buildVideoProgressTrackedActionData(questId, timestamp),
+        rejectWithError: false
+    });
+}
+
+function trackQuestEvent(questId: string, event: string, properties: Record<string, unknown>) {
+    try {
+        trackQuestEventFn?.({ questId, event, properties });
+    } catch (error) {
+        console.error("[Quest] Failed to track analytics event:", error);
+    }
+}
+
+function getNetworkConnectionSpeed() {
+    try {
+        return NetworkStore?.getEffectiveConnectionSpeed?.() ?? "unknown";
+    } catch {
+        return "unknown";
+    }
+}
+
+// Mirrors Discord's video progress ratio helper: clamped to 0..1, rounded to 2 decimals
+function getVideoProgressRatio(current: number, duration: number) {
+    if (current <= 0 || duration <= 0) return 0;
+    if (current >= duration) return 1;
+    return Math.min(1, Math.round((current / duration) * 100) / 100);
+}
+
+function getVideoAssetId(quest: any, taskName: string) {
+    const assets = quest.config.taskConfigV2.tasks[taskName]?.assets;
+    return assets?.videoHls != null ? "video_player_video_hls" : "video_player_video";
+}
+
+export interface VideoQuestAnalyticsSession {
+    trackProgressed(timestamp: number): void;
+    markCompleted(): void;
+    stop(): void;
+}
+
+export function startVideoQuestAnalytics(context: QuestCompletionContext, getCurrentVideoTime: () => number): VideoQuestAnalyticsSession {
+    const { quest, secondsNeeded, taskName } = context;
+    const videoSessionId = crypto.randomUUID();
+    const videoAssetId = getVideoAssetId(quest, taskName);
+    const videoDuration = secondsNeeded;
+    const loadingStartMs = performance.now();
+
+    let stopped = false;
+    let completed = false;
+    let maxTimestamp = 0;
+    let segmentStartWallMs = Date.now();
+    let segmentStartSec = getCurrentVideoTime();
+    let segmentTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const emit = (event: string, properties: Record<string, unknown>) =>
+        trackQuestEvent(quest.id, event, properties);
+
+    const isQuestCompletedNow = () => {
+        if (completed) return true;
+        return isQuestUserStatusCompleted(getQuestById(quest.id)?.userStatus);
+    };
+
+    // Loading sequence, matching the order the modal's video element fires them in
+    emit(QuestVideoAnalyticsEvents.LOADING_STARTED, {
+        video_asset_id: videoAssetId,
+        network_connection_speed: getNetworkConnectionSpeed(),
+        video_session_id: videoSessionId,
+        is_hls_supported: true,
+        ...UNRESOLVED_HLS_INFO
+    });
+    const timeToFirstFrameMs = 250 + Math.random() * 500;
+    setTimeout(() => {
+        if (stopped) return;
+        emit(QuestVideoAnalyticsEvents.TIME_TO_FIRST_FRAME, {
+            duration_ms: performance.now() - loadingStartMs,
+            video_session_id: videoSessionId,
+            video_asset_id: videoAssetId,
+            ...UNRESOLVED_HLS_INFO
+        });
+    }, timeToFirstFrameMs);
+    setTimeout(() => {
+        if (stopped) return;
+        emit(QuestVideoAnalyticsEvents.LOADING_ENDED, {
+            video_asset_id: videoAssetId,
+            network_connection_speed: getNetworkConnectionSpeed(),
+            duration: performance.now() - loadingStartMs,
+            video_session_id: videoSessionId,
+            ...UNRESOLVED_HLS_INFO
+        });
+    }, timeToFirstFrameMs + 100 + Math.random() * 400);
+
+    const emitSegmentWatched = (endWallMs: number, endSec: number) => {
+        emit(QuestVideoAnalyticsEvents.SEGMENT_WATCHED, {
+            start_time: segmentStartWallMs,
+            end_time: endWallMs,
+            duration: endWallMs - segmentStartWallMs,
+            segment_start_sec: segmentStartSec,
+            segment_end_sec: endSec,
+            segment_duration_sec: endSec - segmentStartSec,
+            video_asset_id: videoAssetId,
+            quest_completed: isQuestCompletedNow(),
+            video_duration_sec: videoDuration,
+            video_progress: getVideoProgressRatio(endSec, videoDuration),
+            video_session_id: videoSessionId,
+            ...UNRESOLVED_HLS_INFO
+        });
+    };
+
+    // Segment watcher: emit a watched segment every 4s, dropping segments under 2s
+    const segmentLoop = () => {
+        if (stopped) return;
+
+        const now = Date.now();
+        const currentSec = getCurrentVideoTime();
+        if (currentSec - segmentStartSec >= VIDEO_SEGMENT_MIN_DURATION_SEC) {
+            emitSegmentWatched(now, currentSec);
+            segmentStartWallMs = now;
+            segmentStartSec = currentSec;
+        }
+
+        segmentTimer = setTimeout(segmentLoop, VIDEO_SEGMENT_EMIT_INTERVAL_MS);
+    };
+    segmentTimer = setTimeout(segmentLoop, VIDEO_SEGMENT_EMIT_INTERVAL_MS);
+
+    return {
+        trackProgressed(timestamp) {
+            if (stopped) return;
+
+            const videoTimestamp = Math.min(timestamp, videoDuration);
+            maxTimestamp = Math.max(maxTimestamp, videoTimestamp);
+            emit(QuestVideoAnalyticsEvents.PROGRESSED, {
+                progress: getVideoProgressRatio(videoTimestamp, videoDuration),
+                video_timestamp_seconds: videoTimestamp,
+                video_session_id: videoSessionId,
+                video_asset_id: videoAssetId,
+                ...UNRESOLVED_HLS_INFO
+            });
+        },
+
+        markCompleted() {
+            completed = true;
+        },
+
+        stop() {
+            if (stopped) return;
+            stopped = true;
+
+            if (segmentTimer != null) clearTimeout(segmentTimer);
+
+            const now = Date.now();
+            const finalSec = Math.min(videoDuration, Math.max(maxTimestamp, getCurrentVideoTime()));
+
+            // Flush the trailing segment if it is longer than 0.2s, like the segment watcher does
+            if (finalSec - segmentStartSec > 0.2) {
+                emitSegmentWatched(now, finalSec);
+            }
+
+            const progress = getVideoProgressRatio(finalSec, videoDuration);
+            emit(QuestVideoAnalyticsEvents.PROGRESSED, {
+                progress,
+                video_timestamp_seconds: finalSec,
+                video_session_id: videoSessionId
+            });
+            emit(QuestVideoAnalyticsEvents.MODAL_CLOSED, {
+                video_progress: progress,
+                video_session_id: videoSessionId,
+                network_connection_speed: getNetworkConnectionSpeed()
+            });
+
+            // The modal close handler re-posts the max timestamp, but only while the
+            // quest is still enrolled and unfinished
+            if (!isQuestCompletedNow()) {
+                void postVideoProgress(quest.id, finalSec)
+                    .catch(error => console.error("[Quest] Failed to re-post final video progress:", error));
+            }
+        }
+    };
+}

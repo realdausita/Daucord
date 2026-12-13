@@ -148,6 +148,30 @@ export const Devs = /* #__PURE__*/ Object.freeze({
         name: "Kittycord",
         id: 0n
     },
+    clrxxo: {
+        name: "clrxxo",
+        id: 1413598677028569259n
+    },
+    TopQ: {
+        name: "TopQ",
+        id: 523800559791374356n
+    },
+    zFrxncesck1: {
+        name: "zFrxncesck1",
+        id: 456195985404592149n
+    },
+    Bash: {
+        name: "Bash",
+        id: 1327483363518582784n
+    },
+    Loukious: {
+        name: "Loukious",
+        id: 211461918127292416n
+    },
+    x2b: {
+        name: "x2b",
+        id: 996137713432530976n
+    },
     kraethis: {
         name: "kraethis",
         id: 904384828143706164n

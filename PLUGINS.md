@@ -1,6 +1,6 @@
 # Daucord plugins
 
-All 680 bundled plugins. Generated from the plugin sources; regenerate with `pnpm generatePluginJson dist/plugins.json dist/plugin-readmes.json` followed by `node scripts/renderPluginsMd.mjs` before a release.
+All 701 bundled plugins. Generated from the plugin sources; regenerate with `pnpm generatePluginJson dist/plugins.json dist/plugin-readmes.json` followed by `node scripts/renderPluginsMd.mjs` before a release.
 
 | Plugin | Description | Default | Authors |
 | --- | --- | --- | --- |
@@ -34,10 +34,14 @@ All 680 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | AtSomeone | Mention a random member of the channel |  | Daucord |
 | AuditLogChannel | Adds an audit log channel |  | feelslove |
 | AutoBackup | Create local JSON backups of Daucord settings on an interval |  | Daucord |
+| AutoBump | Automatically sends DISBOARD /bump on a timer. This is considered selfbot behavior and can get you banned. |  | feelslove |
+| AutoDeleteDMs | Automatically deletes DMs after a specified time period |  | feelslove |
+| AutoDeleter | Automatically deletes your messages after a configurable delay (persists after restart) |  | feelslove |
 | AutoDisconnectAndAutoMute | Automatically disconnect or mute selected users from voice channels |  | Daucord |
 | AutoDNDWhilePlaying | Automatically updates your online status (online, idle, dnd) when launching games |  | thororen |
 | AutoJumpToMessage | Automatically opens the channel from new messages. |  | Daucord |
 | AutoLeaveEmptyVC | Automatically disconnects you from a voice channel after you become the only human left in it (bots don't count). |  | Daucord |
+| AutoModBypass | Transforms your messages into various text styles (Fraktur, Zalgo, Squared, etc.) for automod bypass & Fun |  | feelslove |
 | AutomodContext | Allows you to jump to the messages surrounding an automod hit. |  | JohnyTheCarrot |
 | AutoNickname | Keeps selected server nicknames set to the value you choose. |  | feelslove |
 | AutoQuest | Automatically completes accepted Discord Quests (play a game, watch a video, play an activity) in the background just by having Discord open. Accept the quest first. Rewards are claimed automatically when possible (captcha-protected ones are left for you). |  | Daucord |
@@ -57,6 +61,7 @@ All 680 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | BetterBackreading | Improve backreading with earlier message loading and less rubberbanding. |  | Daucord |
 | BetterBanReasons | Create custom reasons to use in the Discord ban modal, and/or show a text input by default instead of the options. |  | Daucord |
 | BetterBlockedUsers | Allows you to search in blocked users list and makes names selectable in settings. |  | Daucord |
+| BetterClips | Enables extra clipping options for streams. |  | Loukious, niko, Joona, Key |
 | BetterCommands | Enhances the command system with miscellaneous improvements. |  | Daucord |
 | BetterFolders | Shows server folders on dedicated sidebar and adds folder related improvements |  | Juby210, AutumnVN, Nuckyz |
 | BetterForwards | Message forward utilities including NSFW bypass and UI improvements. |  | Daucord, Daucord, Daucord |
@@ -86,6 +91,7 @@ All 680 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | BlurNSFW | Blur attachments in NSFW channels until hovered |  | V |
 | BoldText | /bold turns your message into 𝐮𝐧𝐢𝐜𝐨𝐝𝐞 bold (works where markdown can't). |  | Daucord |
 | Bookmarks | Privately bookmark messages (beyond Discord's 50-pin limit) with a hover button, then view and jump to them from the Endcord Toolbox in the title bar. |  | Daucord |
+| BulkFriendRemove | Delete multiple friends at once. |  | feelslove |
 | BypassPinPrompt | Bypass the pin prompt when using the pin functions |  | Daucord |
 | BypassStatus | Still get notifications from specific sources when in do not disturb mode. Right-click on users/channels/guilds to set them to bypass do not disturb mode. |  | Daucord |
 | Calculator | /calc does quick maths right in the chat box. |  | Daucord |
@@ -110,6 +116,7 @@ All 680 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | ClearURLs | Automatically removes tracking elements from URLs you send |  | adryd, thororen |
 | ClickableRoles | Click on roles in user profiles and the member list to see which members have them. |  | prism |
 | ClickSparkles | Sprinkles little neon sparkles wherever you click. |  | Daucord |
+| Client diagnostics | Profiles plugin callback time, heap deltas, and active resources to find laggy plugins. |  | feelslove |
 | ClientSideBlock | Allows you to locally hide almost all content from any user |  | Daucord |
 | ClientTheme | Recreation of the old client theme experiment. Add a color to your Discord client theme |  | Nuckyz |
 | ClipsEnhancements | Add more Clip FPS and duration options, custom clip length, RPC tagging and more |  | Daucord |
@@ -151,6 +158,7 @@ All 680 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | CustomSounds | Customize Discord's sounds. |  | Daucord |
 | CustomStatusPresets | Save frequently used custom statuses (text and emoji) as presets and apply them with one click. |  | Daucord |
 | CustomStatusTimeouts | Adds configurable timeout presets to the status (presence) menu. |  | Daucord |
+| CustomStream-Preview | Replace your stream preview with your own images, with profiles and a slideshow. |  | TopQ |
 | CustomStreamPreview | Set a custom image as your Discord stream preview. |  | Daucord |
 | CustomTimestamps | Custom timestamps on messages and tooltips |  | Daucord |
 | CustomUserColors | Give any user a custom name color, everywhere. Works best with TypingTweaks and RoleColorEverywhere |  | Daucord |
@@ -189,6 +197,7 @@ All 680 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | Disguise | Make chosen people look like someone else on your screen. Name, avatar and profile are swapped locally, so a glance at your client never gives away who you are talking to. |  | Daucord |
 | DmReadReceipt | Shows a Seen indicator on your messages in DMs when the other person has read them |  | Daucord |
 | DontFilterMe | Warns you before sending a message that Discord's automod word list would filter. |  | Daucord |
+| DontLimitMe | removes the limit on message sending. spam away! (Bannable) |  | feelslove |
 | DontRoundMyTimestamps | Always rounds relative timestamps down, so 7.6y becomes 7y instead of 8y |  | Lexi |
 | DoubleClickEdit | Double-click your own messages to edit them instantly. |  | overtonightdev |
 | DoubleEmoji | Keeps the emoji picker open on click and highlights selected emojis with a blue border. |  | Daucord |
@@ -213,6 +222,7 @@ All 680 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | ExpressionCloner | Allows you to clone Emotes & Stickers to your own server (right click them) |  | Daucord |
 | ExpressionManager | Clone Emotes & Stickers. Adds context menu options to quickly clone, edit, or delete them. Also adds Copy & Save options for stickers |  | V, Nuckyz, Amelia, sadan |
 | F8Break | Pause the client when you press F8 with DevTools (+ breakpoints) open. |  | lewisakura |
+| FakeAdmin | Show fake admin privileges in servers (visual only - no actual permissions) |  | feelslove |
 | FakeConnections | Add fake connections to your own profile, visible only to you. Supports custom display names, optional clickable links, and per-theme text color. Manage in plugin settings. |  | Daucord |
 | FakeDeafen | Makes others see you as deafened while you can still hear everything. Sends a real voice state update so the icon shows for everyone. |  | Daucord |
 | FakeDeafenDetector | Flags members who get caught speaking while their voice state claims to be muted/deafened (a tell for fake deafen tricks) |  | Nandak070 |
@@ -221,6 +231,7 @@ All 680 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | FakeLag | Press F7 to show Discord's connecting screen. Press again to hide it. |  | Daucord |
 | FakeMessage | Show a fake message as any user with /fakemsg, or a Nitro gift with /fakegift. Only you can see them. |  | Daucord |
 | FakeMute | Appear muted to others in voice channels while keeping your microphone active. Toggle from user panel or chat bar. |  | Daucord |
+| FakeMuteDeafenCamera | Fake mute, deafen & Camera. Configure button behavior in Settings. Contributed by Chaython. |  | Chaython |
 | FakeNitro | Allows you to send fake emojis/stickers, use nitro themes, and stream in nitro quality |  | ArjixWasTaken, D3SOX, V, fawn, Captain, Nuckyz, AutumnVN, sadan |
 | FakeNitroAge | Client-side button to set how many months/years of Nitro your profile shows. |  | Daucord |
 | FakeProfileThemes | Allows profile theming by hiding the colors in your bio thanks to invisible 3y3 encoding |  | Alyxia Sother, Remty |
@@ -258,6 +269,7 @@ All 680 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | FriendInvites | Create and manage friend invite links via slash commands (/create friend invite, /view friend invites, /revoke friend invites). |  | afn, Dziurwa |
 | FriendOnlineNotify | Shows a toast notification when friends come online or go offline. |  | overtonightdev |
 | FriendshipRanks | Adds badges showcasing how long you have been friends with a user for |  | Daucord |
+| FriendsScrapper | Adds a Scrap button to Friends > All to unfriend everyone except whitelisted. ⚠️ Destructive: removed friends must be re-added manually. |  | feelslove |
 | FriendsSince | Shows when you became friends with someone in the user popout |  | Elvyra, Antti |
 | FriendTags | Allows you to filter by custom tags in the quick switcher by starting a search with & |  | Daucord |
 | FriendTimes | Remember what time it is for your friends: set their time zone once and see their local time in chat, in Friend Groups and with /time |  | Daucord |
@@ -327,6 +339,8 @@ All 680 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | LastActive | A plugin to jump to last active message from yourself or another user in a channel/server. |  | Daucord |
 | LastOnline | Adds a last online indicator under usernames in your DM list |  | Daucord |
 | LastOnlineTracker | shows 'Active X ago' under usernames in the DM list. |  | k1ng_op |
+| LeaveAllGroups | Allows leaving all Discord groups with one click with configurable rate limiting. ⚠️ Destructive: groups you leave cannot be rejoined unless someone re-invites you. |  | feelslove |
+| LeaveAllServers | Leaves all selected servers. Accessible via right-click on a server. ⚠️ Destructive: leaving a server cannot be undone without a new invite. |  | feelslove |
 | LeetText | /leet rewrites your message in 1337 5p34k. |  | Daucord |
 | LimitlessScreenshare | Adds a slider for screenshare resolution and fps. |  | Daucord |
 | LiteMode | Makes Discord lighter on CPU, GPU and RAM and less laggy while typing: switches off animations and blur, and swaps animated avatars, emoji, banners and name effects for still images. |  | Daucord |
@@ -345,6 +359,7 @@ All 680 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | MentionColors | Distinguishes direct mentions from @everyone/@here pings. Direct personal tags show a green +1 badge across all servers and channels, while broadcast pings stay red. |  | Daucord |
 | Meow | Adds a chat bar button to meow in chat. |  | Daucord, Daucord |
 | MessageBurst | Merges messages sent within a time period with your previous sent message if no one else sends a message before you. |  | Daucord |
+| MessageCleaner | Cleans all messages in a channel with intelligent rate limiting management, real-time statistics and secure confirmation |  | Bash, x2b |
 | MessageClickActions | Hold Backspace and click to delete, double click to edit/reply |  | V |
 | MessageColors | Displays color codes like #FF0042 inside of messages |  | Daucord |
 | MessageFetchTimer | Shows how long it took to fetch messages for the current channel |  | Daucord |
@@ -458,6 +473,7 @@ All 680 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | ProfileSets | Allows you to save and load different profile presets. |  | Daucord |
 | PullUser | Drag users with you across voice channels. Right-click users to add them to your pull list - they'll automatically follow you whenever you switch voice channels. Like having your own personal entourage. |  | viciouscal |
 | PullUserIntoVoice | Continuously pulls the selected user into the voice channel you are currently in. |  | Daucord |
+| QuestCompleter | Auto complete quests without any requirements. ⚠️ Unofficial automation: Discord may revoke rewards or penalize accounts that complete quests without playing. |  | Loukious |
 | Questify | Enhance specific Quest features, disable annoyances, or completely remove Quests. |  | Etorix |
 | QuestionMarkReplacement | Replaces a message made only of question marks with a chosen string. |  | Daucord, Daucord |
 | QuickCssSnippets | Save and apply small CSS snippets from Daucord settings |  | Daucord |
@@ -514,6 +530,7 @@ All 680 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | SelfDestruct | Sends messages that are automatically deleted after a configurable delay. Red timer visible on each message. |  | Daucord |
 | SelfForward | shows the current channel in the message forward popup |  | Death |
 | SendTimestamps | Send timestamps easily via chat box button & text shortcuts. Read the extended description! |  | V, \\GGTyler\\, Grzesiek11 |
+| SendTrail | Tracks your newly sent messages, lets you select them, and purges them in a dedicated Daucord settings page. |  | clrxxo |
 | ServerBackup | Export a server's channels, roles and permissions to a backup file, and restore it to another server. |  | Daucord |
 | ServerCloner | Right click a server and pick "Clone server" to copy its name, icon, roles, permissions, categories, channels and emojis into a new server of your own. It sends many requests from your account, which Discord's terms do not allow for client mods, so use it at your own risk. |  | Daucord |
 | ServerInfo | Allows you to view info about a server |  | V, Nuckyz |
@@ -563,11 +580,13 @@ All 680 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | SpaceOut | /spaceout p u t s   s p a c e s   between every letter. |  | Daucord |
 | SplitLargeMessages | Splits oversized messages into Discord-sized chunks before sending. |  | Daucord |
 | SpoilerShield | Blurs messages that mention words you pick (a show, a game, a person) until you hover them. Spoiler-free scrolling |  | Daucord |
+| SpoofUsername | Spoof your own username locally with a management panel in the header. |  | feelslove |
 | SpotifyActivityToggle | Adds a toggle button for Spotify activity visibility. |  | Daucord |
 | SpotifyControls | Adds a Spotify player above the account panel |  | V, afn, KraXen72, Av32000, nin0dev |
 | SpotifyCrack | Spotify listen along controls: no auto-pausing in voice chat and optional activity while idling |  | Cynosphere, Nuckyz |
 | SpotifyLyricsStatus | Shows the line of the Spotify song you're listening to as your custom status, in time with the song. Needs Spotify connected to Discord |  | Daucord |
 | SpotifyShareCommands | Share your current Spotify track, album or artist via slash command (/track, /album, /artist) |  | katlyn |
+| StaffDetector | Highlights staff names in red in voice channels and alerts when staff join or leave your voice channel. |  | irritably, zFrxncesck1 |
 | Starfield | A faint twinkling starfield drifting behind everything. |  | overtonightdev |
 | Starify | Adds /starify to wrap your message in sparkles ｡ﾟ☆. |  | Daucord |
 | StartupTimings | Adds Startup Timings to the Settings menu |  | Megumin |
@@ -661,6 +680,7 @@ All 680 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | VolumeBooster | Allows you to set the user and stream volume above the default maximum |  | Nuckyz, sadan |
 | WaitForSlot | Automatically join a full voice channel when a slot opens. |  | Daucord |
 | WebcamStartNotifier | Plays a sound when someone enables/disables their camera in a voice channel |  | Daucord |
+| WebcamZoom | Adds aspect-correct or stretch-to-fill webcams, mouse-wheel zoom, drag panning, true fullscreen camera viewing and freely resizable per-camera pop-out windows. |  | Chaython |
 | WebContextMenus | Re-adds context menus missing in the web version of Discord: Links & Images (Copy/Open Link/Image), Text Area (Copy, Cut, Paste, SpellCheck) | **on** | V |
 | WebKeybinds | Re-adds keybinds missing in the web version of Discord. Only works fully on Vesktop/Legcord, not inside your browser | **on** | V, Davri |
 | WebpackTarball | Converts Discord's webpack sources into a tarball. |  | Daucord |
@@ -676,6 +696,7 @@ All 680 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | WhosWatching | Hover over the screenshare icon to view what users are watching your stream |  | Daucord |
 | WigglyText | Adds a new markdown formatting that makes text wiggly. |  | Daucord |
 | WikiLookup | /wiki pulls a short Wikipedia summary for anything (sent only to you). |  | Daucord |
+| WordBomb | BombParty/WordBomb assistant with persistent overlay, integrated AI, and alphabet tracking. |  | feelslove |
 | WordCount | Shows the word count of a message below it |  | Daucord |
 | WriteUpperCase | Changes the first Letter of each Sentence in Message Inputs to Uppercase |  | Daucord |
 | XSOverlay | Forwards discord notifications to XSOverlay, for easy viewing in VR |  | nyako |
