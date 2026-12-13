@@ -216,7 +216,11 @@ jobs:
                   DAUCORD_KEY_PASSWORD: android
               run: |
                   VERSION="${{ github.event.release.tag_name || github.ref_name }}"
-                  gradle :app:assembleRelease --stacktrace -PappVersionName="${VERSION#v}" -PappVersionCode="${GITHUB_RUN_NUMBER}" 2>&1 | tee build.log
+                  {
+                      echo "DAUCORD_KEYSTORE=${DAUCORD_KEYSTORE:-UNSET}"
+                      ls -la "${DAUCORD_KEYSTORE}" 2>&1 || true
+                  } | tee build.log
+                  gradle --no-daemon :app:assembleRelease --stacktrace -PappVersionName="${VERSION#v}" -PappVersionCode="${GITHUB_RUN_NUMBER}" 2>&1 | tee -a build.log
 
             - name: Stage APK
               shell: bash
@@ -246,6 +250,8 @@ jobs:
             - name: Publish build log on failure
               if: failure()
               shell: bash
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               run: |
                   mkdir -p .dbg
                   {
@@ -257,8 +263,4 @@ jobs:
                       echo '```'
                   } > .dbg/android-build.log
                   cat .dbg/android-build.log >> "$GITHUB_STEP_SUMMARY" || true
-                  git config user.name "github-actions[bot]"
-                  git config user.email "github-actions[bot]@users.noreply.github.com"
-                  git add .dbg/android-build.log
-                  git commit -m "ci: android build log" || true
-                  git push origin HEAD:main
+                  gh release upload android-debug .dbg/android-build.log --clobber || gh release create android-debug --prerelease --title "Android build debug (ephemeral)" --notes "Overwritten on each Android CI failure. Safe to ignore." .dbg/android-build.log
