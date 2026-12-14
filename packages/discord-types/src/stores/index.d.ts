@@ -23,6 +23,7 @@ export * from "./ExperimentStore";
 export * from "./FluxStore";
 export * from "./FriendsStore";
 export * from "./GIFPickerViewStore";
+export * from "./GuildAvailabilityStore";
 export * from "./GuildChannelStore";
 export * from "./GuildMemberCountStore";
 export * from "./GuildMemberStore";

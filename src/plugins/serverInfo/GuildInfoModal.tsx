@@ -15,8 +15,9 @@ import { classes } from "@utils/misc";
 import { useAwaiter } from "@utils/react";
 import { Guild, RenderModalProps, User } from "@vencord/discord-types";
 import { findCssClassesLazy } from "@webpack";
-import { FluxDispatcher, GuildChannelStore, GuildMemberStore, GuildRoleStore, IconUtils, Modal, openModal, Parser, RelationshipStore, ScrollerThin, SnowflakeUtils, TabBar, Timestamp, useEffect, UserUtils, useState, useStateFromStores } from "@webpack/common";
+import { FluxDispatcher, GuildChannelStore, GuildMemberStore, GuildRoleStore, GuildStore, IconUtils, Modal, openModal, Parser, RelationshipStore, SnowflakeUtils, TabBar, Timestamp, useEffect, useRef, UserStore, UserUtils, useState, useStateFromStores } from "@webpack/common";
 
+import { settings } from ".";
 import { UserRow } from "./UserRow";
 
 const IconClasses = findCssClassesLazy("icon", "acronym", "childWrapper");
@@ -31,7 +32,8 @@ const enum Tabs {
     ServerInfo,
     Friends,
     BlockedUsers,
-    IgnoredUsers
+    IgnoredUsers,
+    MutualMembers
 }
 
 interface GuildProps {
@@ -58,6 +60,7 @@ function GuildInfoModal({ guild, modalProps }: GuildProps & { modalProps: Render
     const [friendCount, setFriendCount] = useState<number>();
     const [blockedCount, setBlockedCount] = useState<number>();
     const [ignoredCount, setIgnoredCount] = useState<number>();
+    const [mutualMembersCount, setMutualMembersCount] = useState<number>();
 
     useEffect(() => {
         fetched.friends = false;
@@ -66,6 +69,7 @@ function GuildInfoModal({ guild, modalProps }: GuildProps & { modalProps: Render
     }, []);
 
     const [currentTab, setCurrentTab] = useState(Tabs.ServerInfo);
+    const scrollerRef = useRef<HTMLDivElement>(null);
 
     const bannerUrl = guild.banner && IconUtils.getGuildBannerURL(guild, true)!.replace(/\?size=\d+$/, "?size=1024");
 
@@ -102,6 +106,74 @@ function GuildInfoModal({ guild, modalProps }: GuildProps & { modalProps: Render
                     </div>
                 </div>
             }
+            scrollerRef={scrollerRef}
+            input={
+                <TabBar
+                    type="top"
+                    look="brand"
+                    className={cl("tab-bar")}
+                    selectedItem={currentTab}
+                    onItemSelect={tab => {
+                        setCurrentTab(tab);
+                        scrollerRef.current?.scrollTo({ top: 0 });
+                    }}
+                >
+                    <TabBar.Item
+                        className={cl("tab", { selected: currentTab === Tabs.ServerInfo })}
+                        id={Tabs.ServerInfo}
+                    >
+                        <div style={{ textAlign: "center" }}>
+                            <div>
+                                Server Info
+                            </div>
+                        </div>
+                    </TabBar.Item>
+                    <TabBar.Item
+                        className={cl("tab", { selected: currentTab === Tabs.Friends })}
+                        id={Tabs.Friends}
+                    >
+                        <div style={{ textAlign: "center" }}>
+                            <div>
+                                Friends
+                            </div>
+                            {friendCount !== undefined ? ` (${friendCount})` : ""}
+                        </div>
+                    </TabBar.Item>
+                    <TabBar.Item
+                        className={cl("tab", { selected: currentTab === Tabs.MutualMembers })}
+                        id={Tabs.MutualMembers}
+                    >
+                        <div style={{ textAlign: "center" }}>
+                            <div>
+                                Mutual Users
+                            </div>{mutualMembersCount !== undefined ? ` (${mutualMembersCount})` : ""}
+                        </div>
+                    </TabBar.Item>
+                    <TabBar.Item
+                        className={cl("tab", { selected: currentTab === Tabs.BlockedUsers })}
+                        id={Tabs.BlockedUsers}
+                    >
+                        <div style={{ textAlign: "center" }}>
+                            <div>
+                                Blocked Users
+                            </div>
+                            {blockedCount !== undefined ? ` (${blockedCount})` : ""}
+                        </div>
+                    </TabBar.Item>
+                    <TabBar.Item
+                        className={cl("tab", { selected: currentTab === Tabs.IgnoredUsers })}
+                        id={Tabs.IgnoredUsers}
+                    >
+                        <div style={{ textAlign: "center" }}>
+                            <div>
+                                Ignored Users
+                            </div>
+                            {ignoredCount !== undefined ? `(${ignoredCount})` : ""}
+
+                        </div>
+                    </TabBar.Item>
+                </TabBar>
+            }
         >
             {bannerUrl && currentTab === Tabs.ServerInfo && (
                 <img
@@ -115,49 +187,16 @@ function GuildInfoModal({ guild, modalProps }: GuildProps & { modalProps: Render
                 />
             )}
 
-            <TabBar
-                type="top"
-                look="brand"
-                className={cl("tab-bar")}
-                selectedItem={currentTab}
-                onItemSelect={setCurrentTab}
-            >
-                <TabBar.Item
-                    className={cl("tab", { selected: currentTab === Tabs.ServerInfo })}
-                    id={Tabs.ServerInfo}
-                >
-                    Server Info
-                </TabBar.Item>
-                <TabBar.Item
-                    className={cl("tab", { selected: currentTab === Tabs.Friends })}
-                    id={Tabs.Friends}
-                >
-                    Friends{friendCount !== undefined ? ` (${friendCount})` : ""}
-                </TabBar.Item>
-                <TabBar.Item
-                    className={cl("tab", { selected: currentTab === Tabs.BlockedUsers })}
-                    id={Tabs.BlockedUsers}
-                >
-                    Blocked Users{blockedCount !== undefined ? ` (${blockedCount})` : ""}
-                </TabBar.Item>
-                <TabBar.Item
-                    className={cl("tab", { selected: currentTab === Tabs.IgnoredUsers })}
-                    id={Tabs.IgnoredUsers}
-                >
-                    Ignored Users{ignoredCount !== undefined ? ` (${ignoredCount})` : ""}
-                </TabBar.Item>
-            </TabBar>
-
             <div className={cl("tab-content")}>
                 {currentTab === Tabs.ServerInfo && <ServerInfoTab guild={guild} />}
                 {currentTab === Tabs.Friends && <FriendsTab guild={guild} setCount={setFriendCount} />}
+                {currentTab === Tabs.MutualMembers && <MutualMembersTab guild={guild} setCount={setMutualMembersCount} />}
                 {currentTab === Tabs.BlockedUsers && <BlockedUsersTab guild={guild} setCount={setBlockedCount} />}
                 {currentTab === Tabs.IgnoredUsers && <IgnoredUserTab guild={guild} setCount={setIgnoredCount} />}
             </div>
         </Modal>
     );
 }
-
 
 function Owner(guildId: string, owner: User) {
     const ownerAvatarUrl = owner.getAvatarURL(guildId, undefined, true);
@@ -254,9 +293,126 @@ function UserList(type: "friends" | "blocked" | "ignored", guild: Guild, ids: st
 
     useEffect(() => setCount(members.length), [members.length]);
 
+    const sortedMembers = members
+        .map(id => UserStore.getUser(id) as User & { globalName: string; })
+        .sort(
+            (a, b) => {
+                switch (settings.store.sorting) {
+                    case "username":
+                        return a.username.localeCompare(b.username);
+                    case "displayname":
+                        return a?.globalName?.localeCompare(b?.globalName || b.username)
+                            || a.username.localeCompare(b?.globalName || b.username);
+                    default:
+                        return 0;
+                }
+            }
+        );
+
+    return sortedMembers.map(user => <UserRow key={user.id} id={user.id} guildId={guild.id} />);
+}
+
+interface MemberWithMutuals {
+    id: string;
+    mutualCount: number;
+    mutualGuilds: Array<{
+        guild: Guild;
+        iconUrl: string | null;
+    }>;
+}
+
+function getMutualGuilds(id: string): MemberWithMutuals {
+    const mutualGuilds: Array<{ guild: Guild; iconUrl: string | null; }> = [];
+
+    for (const guild of Object.values(GuildStore.getGuilds())) {
+        if (GuildMemberStore.isMember(guild.id, id)) {
+            const iconUrl = guild.icon
+                ? IconUtils.getGuildIconURL({
+                    id: guild.id,
+                    icon: guild.icon,
+                    canAnimate: true,
+                    size: 20
+                }) ?? null
+                : null;
+
+            mutualGuilds.push({ guild, iconUrl });
+        }
+    }
+
+    return {
+        id,
+        mutualCount: mutualGuilds.length,
+        mutualGuilds
+    };
+}
+
+function MutualServerIcons({ member }: { member: MemberWithMutuals; }) {
+    const MAX_ICONS = 3;
+    const { mutualGuilds, mutualCount } = member;
+
     return (
-        <ScrollerThin fade className={cl("scroller")}>
-            {members.map(id => <UserRow key={id} id={id} />)}
-        </ScrollerThin>
+        <div className={cl("mutual-guilds")}>
+            {mutualGuilds.slice(0, MAX_ICONS).map(({ guild, iconUrl }) => (
+                <div key={guild.id} className={cl("guild-icon")} role="img" aria-label={guild.name}>
+                    {iconUrl ? (
+                        <img src={iconUrl} alt="" />
+                    ) : (
+                        <div className={cl("guild-acronym")}>{getGuildAcronym(guild)}</div>
+                    )}
+                </div>
+            ))}
+            {mutualCount > MAX_ICONS && (
+                <div className={cl("guild-count")}>
+                    +{mutualCount - MAX_ICONS}
+                </div>
+            )}
+        </div>
     );
+}
+
+function MutualMembersTab({ guild, setCount }: RelationshipProps) {
+    const [members, setMembers] = useState<MemberWithMutuals[]>([]);
+    const currentUserId = UserStore.getCurrentUser().id;
+
+    useEffect(() => {
+        const guildMembers = GuildMemberStore.getMemberIds(guild.id);
+        const membersWithMutuals = guildMembers
+            .map(id => getMutualGuilds(id))
+            // dont show yourself and members that are only in this server
+            .filter(member => member.mutualCount > 1 && member.id !== currentUserId);
+
+        // sort by mutual server count (descending)
+        membersWithMutuals.sort((a, b) => b.mutualCount - a.mutualCount);
+
+        setMembers(membersWithMutuals);
+        setCount(membersWithMutuals.length);
+    }, [guild.id]);
+
+    return members
+        .map(member => {
+            const user = UserStore.getUser(member.id) as User & { globalName: string; };
+            return { ...member, user };
+        })
+        .filter(Boolean)
+        .sort((a, b) => {
+            switch (settings.store.sorting) {
+                case "username":
+                    return a.user.username.localeCompare(b.user.username);
+                case "displayname":
+                    return a.user?.globalName?.localeCompare(b.user?.globalName || b.user.username)
+                        || a.user.username.localeCompare(b.user?.globalName || b.user.username);
+                default:
+                    return 0;
+            }
+        })
+        .map(member => (
+            <div className={cl("member-row")} key={member.id}>
+                <div className={cl("member-content")}>
+                    <UserRow id={member.id} guildId={guild.id} />
+                </div>
+                <div className={cl("member-icons")} onClick={e => e.stopPropagation()}>
+                    <MutualServerIcons member={member} />
+                </div>
+            </div>
+        ));
 }

@@ -52,6 +52,46 @@ export const Devs = /* #__PURE__*/ Object.freeze({
         id: 0n,
         badge: false
     },
+    RoScripter999: {
+        name: "RoScripter999",
+        id: 1352787303168344095n
+    },
+    Wolfie: {
+        name: "wolfieeeeeeee",
+        id: 347096063569559553n
+    },
+    VillainsRule: {
+        name: "VillainsRule",
+        id: 0n
+    },
+    examplegit: {
+        name: "example.user",
+        id: 175411535357673473n
+    },
+    zyqunix: {
+        name: "zyqunix",
+        id: 1201415921802170388n
+    },
+    Cortex: {
+        name: "Cortex",
+        id: 825069530376044594n
+    },
+    Woosh: {
+        name: "w00shh.",
+        id: 689165844835860522n
+    },
+    Larpbase: {
+        name: "Larpbase",
+        id: 0n
+    },
+    ThePirateStoner: {
+        name: "ThePirateStoner",
+        id: 1196220620376121381n
+    },
+    Void5406: {
+        name: "5406",
+        id: 1062070744558870548n
+    },
     z1xus: {
         name: "z1xus",
         id: 377450600797044746n
