@@ -164,14 +164,14 @@ All 701 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | CustomUserColors | Give any user a custom name color, everywhere. Works best with TypingTweaks and RoleColorEverywhere |  | Daucord |
 | DaucordBackup | Export and restore Daucord settings from a JSON file |  | Daucord |
 | DaucordBadgeChanger | Change the badges on your own profile, share them with other Daucord users, entirely client side |  | Daucord |
-| DaucordChangelog | Shows recent Daucord changes in settings | **on** | Daucord |
+| DaucordChangelog | Shows recent Daucord changes in settings |  | Daucord |
 | DaucordClock | A floating clock widget you can place anywhere. Drag it to reposition |  | Daucord |
 | DaucordCommands | Quick Daucord commands: performance presets, themes and a short status summary |  | Daucord |
-| DaucordMessageTools | Adds a 'Copy Creation Time' option to the message context menu (local, ISO, Unix or Discord markup) | **on** | Daucord |
+| DaucordMessageTools | Adds a 'Copy Creation Time' option to the message context menu (local, ISO, Unix or Discord markup) |  | Daucord |
 | DaucordPerf | Daucord performance mode: trim animations, decorative effects and interface frame rate for lower CPU, GPU and RAM usage |  | Daucord |
-| DaucordPluginHealth | Shows failed and slow plugin startups in settings | **on** | Daucord |
+| DaucordPluginHealth | Shows failed and slow plugin startups in settings |  | Daucord |
 | DaucordProfiles | Save and restore full local Daucord profile snapshots |  | Daucord |
-| DaucordShortcuts | Manage global keyboard shortcuts for command palette actions and custom commands | **on** | Daucord |
+| DaucordShortcuts | Manage global keyboard shortcuts for command palette actions and custom commands |  | Daucord |
 | DaucordSnowy | Winter theme with lightweight snowfall over Discord |  | Daucord |
 | DaucordSpotifyLyrics | Animated karaoke lyrics for Spotify, docked in the player or enlarged in a draggable window |  | Daucord |
 | DaucordThemeExport | Export the active Daucord theme and Theme Studio design as CSS |  | Daucord |
@@ -400,7 +400,7 @@ All 701 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | NeonGlow | Adds a neon glow to avatars, links and buttons when you hover them. |  | Daucord |
 | NeverPausePreviews | Prevents in-call/PiP previews (screenshare, streams, etc) from pausing even if the client loses focus |  | Daucord |
 | NewGuildSettings | Automatically mute new servers and change various other settings upon joining |  | Glitchy, Nuckyz, carince, Mopi, GabiRP |
-| NewPluginsManager | Utility that notifies you when new plugins are added to Daucord | **on** | Daucord |
+| NewPluginsManager | Utility that notifies you when new plugins are added to Daucord |  | Daucord |
 | NewUserIndicator | Puts a small "New" mark next to the name of accounts that were created only a few days ago. Fresh accounts are common among spammers and scammers. The mark is a hint, not proof of anything. |  | Daucord |
 | NicknameHistory | Tracks username, display name, and per-server nickname changes over time, stored locally on your own computer. |  | Daucord |
 | NoAppsAllowed | Restores a bot's original tag in places Discord replaces it. |  | Daucord, Daucord |
@@ -617,7 +617,7 @@ All 701 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | TextScreenshot | Send text as a screenshot of a Discord message with your profile |  | Daucord |
 | ThemeAttributes | Adds data attributes to various elements for theming purposes |  | V, BoardTM |
 | ThemeLibrary | A library of themes for Endcord. |  | Daucord |
-| ThemeStudio | Design your own Discord colors, corners and glass menus without writing any code | **on** | Daucord |
+| ThemeStudio | Design your own Discord colors, corners and glass menus without writing any code |  | Daucord |
 | ThreadHider | Hides channel threads and shows them upon hovering over the channel |  | Zarak |
 | TidalEmbeds | Embeds TIDAL songs to make them playable in Discord. |  | Daucord |
 | TimeBarAllActivities | Adds the Spotify time bar to all activities if they have start and end timestamps |  | fawn |

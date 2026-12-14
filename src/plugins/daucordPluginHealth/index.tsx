@@ -99,8 +99,6 @@ export default definePlugin({
     description: "Shows failed and slow plugin startups in settings",
     tags: ["Utility"],
     authors: [Devs.Daucord],
-    enabledByDefault: true,
-
     start() {
         void loadPluginHealth();
         SettingsPlugin.customEntries.push({

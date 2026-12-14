@@ -60,7 +60,6 @@ export default definePlugin({
     description: "Adds a 'Copy Creation Time' option to the message context menu (local, ISO, Unix or Discord markup)",
     tags: ["Chat", "Utility"],
     authors: [Devs.Daucord],
-    enabledByDefault: true,
     requiresRestart: false,
     settings,
 

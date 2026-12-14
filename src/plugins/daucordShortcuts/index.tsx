@@ -261,7 +261,6 @@ export default definePlugin({
     tags: ["Utility", "Shortcuts"],
     authors: [Devs.Daucord],
     dependencies: ["CommandPalette"],
-    enabledByDefault: true,
     settings,
 
     start() {

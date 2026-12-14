@@ -16,7 +16,6 @@ export default definePlugin({
     description: "Utility that notifies you when new plugins are added to Daucord",
     tags: ["Utility"],
     authors: [Devs.Daucord],
-    enabledByDefault: true,
     flux: {
         async POST_CONNECTION_OPEN() {
             openNewPluginsModal();

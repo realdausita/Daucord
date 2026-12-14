@@ -38,7 +38,6 @@ export default definePlugin({
     description: "Shows recent Daucord changes in settings",
     tags: ["Utility"],
     authors: [Devs.Daucord],
-    enabledByDefault: true,
 
     start() {
         SettingsPlugin.customEntries.push({

@@ -91,7 +91,6 @@ export default definePlugin({
     description: "Design your own Discord colors, corners and glass menus without writing any code",
     tags: ["Appearance", "Customisation"],
     authors: [Devs.Daucord],
-    enabledByDefault: true,
     settings,
 
     // For Endcord's welcome screen, which can't import a plugin and does without the looks when this one is off
