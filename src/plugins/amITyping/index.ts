@@ -14,10 +14,10 @@ export default definePlugin({
 
     patches: [
         {
-            find: "\"handleDismissInviteEducation\"",
+            find: "this.handleDismissInviteEducation",
             replacement: {
-                match: /\i\.default\.getCurrentUser\(\)/,
-                replace: "\"\""
+                match: /\.filter\((\i)=>\1!==\i\?\.id\)/,
+                replace: ""
             }
         }
     ]

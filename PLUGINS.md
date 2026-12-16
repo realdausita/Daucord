@@ -1,6 +1,6 @@
 # Daucord plugins
 
-All 725 bundled plugins. Generated from the plugin sources; regenerate with `pnpm generatePluginJson dist/plugins.json dist/plugin-readmes.json` followed by `node scripts/renderPluginsMd.mjs` before a release.
+All 727 bundled plugins. Generated from the plugin sources; regenerate with `pnpm generatePluginJson dist/plugins.json dist/plugin-readmes.json` followed by `node scripts/renderPluginsMd.mjs` before a release.
 
 | Plugin | Description | Default | Authors |
 | --- | --- | --- | --- |
@@ -264,6 +264,7 @@ All 725 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | FixYoutubeEmbeds | Bypasses youtube videos being blocked from display on Discord (for example by UMG) |  | Daucord |
 | FlattenCopyServerInfo | Moves the Copy Server Info submenu items back into the server context menu. |  | thororen |
 | FocusMode | One switch for Do Not Disturb, quiet notifications, muted servers and hidden badges, on a schedule if you like, and back to your previous settings when it ends. |  | Daucord |
+| FolderNotificationSettings | Adds notification settings to folders for bulk changes |  | rusk |
 | FollowUser | Adds a Follow option to the user menu to always join the same voice channel as them |  | Daucord |
 | FollowVoiceUser | Follow a friend in voice chat. |  | Daucord |
 | FontLoader | Loads any font from Google Fonts |  | Daucord |
@@ -315,6 +316,7 @@ All 725 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | HideMutedVoiceIndicator | Hides the voice indicator in the server list when only muted voice channels are active. |  | Daucord, Daucord |
 | HideServers | Allows you to hide servers from the guild list and quick switcher by right clicking them |  | Daucord |
 | HideSuggestedChannels | Automatically dismisses the "Suggested" channels section |  | Daucord |
+| Hisako's Optimizations | Reduces animation overhead and repeated emoji processing during member updates. |  | irritably |
 | HolyNotes | Save messages as notes to revisit later |  | wolfieeeeeeee |
 | HomeTyping | Changes the home button to a typing indicator if someone in your dms is typing |  | Daucord |
 | HopOn | Hop on! Opens a configurable URL when a message matches a custom regex in the current channel. |  | Daucord |

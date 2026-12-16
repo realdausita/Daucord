@@ -88,6 +88,10 @@ export const Devs = /* #__PURE__*/ Object.freeze({
         name: "ThePirateStoner",
         id: 1196220620376121381n
     },
+    rusk: {
+        name: "rusk",
+        id: 1143039379317719121n
+    },
     Void5406: {
         name: "5406",
         id: 1062070744558870548n
