@@ -117,20 +117,16 @@ jobs:
               shell: bash
               run: |
                   TAG="${GITHUB_REF_NAME}"
-                  gh release create "$TAG" \
-                      --title "Daucord $TAG" \
-                      --notes "Installer build for $TAG. Run DaucordInstaller.exe, choose Install and restart Discord when it asks. The CLI does the same with DaucordInstallerCli.exe." \
-                      dist/Installer/DaucordInstaller.exe \
-                      dist/Installer/DaucordInstallerCli.exe \
-                      dist/Installer/DaucordPhoenix-Setup.exe \
-                      dist/patcher.js \
-                      dist/preload.js \
-                      dist/renderer.js \
-                      dist/renderer.css \
-                      dist/DaucordBrowser-Chromium.zip \
-                      dist/DaucordBrowser-Firefox.zip \
-                      dist/Daucord.user.js \
-                      updates/manifest.json
+                  FILES="dist/Installer/DaucordInstaller.exe dist/Installer/DaucordInstallerCli.exe dist/Installer/DaucordPhoenix-Setup.exe dist/patcher.js dist/preload.js dist/renderer.js dist/renderer.css dist/DaucordBrowser-Chromium.zip dist/DaucordBrowser-Firefox.zip dist/Daucord.user.js updates/manifest.json"
+                  if gh release view "$TAG" >/dev/null 2>&1; then
+                      echo "Release $TAG already exists, refreshing its assets."
+                      gh release upload "$TAG" $FILES --clobber
+                  else
+                      gh release create "$TAG" \
+                          --title "Daucord $TAG" \
+                          --notes "Installer build for $TAG. Run DaucordInstaller.exe, choose Install and restart Discord when it asks. The CLI does the same with DaucordInstallerCli.exe." \
+                          $FILES
+                  fi
               env:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
