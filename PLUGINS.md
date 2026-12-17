@@ -1,6 +1,6 @@
 # Daucord plugins
 
-All 727 bundled plugins. Generated from the plugin sources; regenerate with `pnpm generatePluginJson dist/plugins.json dist/plugin-readmes.json` followed by `node scripts/renderPluginsMd.mjs` before a release.
+All 728 bundled plugins. Generated from the plugin sources; regenerate with `pnpm generatePluginJson dist/plugins.json dist/plugin-readmes.json` followed by `node scripts/renderPluginsMd.mjs` before a release.
 
 | Plugin | Description | Default | Authors |
 | --- | --- | --- | --- |
@@ -473,6 +473,7 @@ All 727 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | PastelMentions | Recolors mentions and role pills with a soft pastel vaporwave gradient. |  | overtonightdev |
 | PauseInvitesForever | Brings back the option to pause invites indefinitely that stupit Discord removed. |  | Dolfies, amia |
 | PdfViewer | Preview PDF attachments inline without downloading them first |  | Daucord |
+| PerformanceMode | Makes Discord as light as it gets, for the slowest computers: animations, moving pictures, blur, decorations, side panels, spellcheck and Endcord's effects are turned off and memory is freed as you go. Your Discord settings stay as they are |  | rootpoi |
 | PermissionFreeWill | Disables the client-side restrictions for channel permission management. |  | lewisakura |
 | PermissionsViewer | View the permissions a user or channel has, and the roles of a server |  | Nuckyz, V |
 | PersonalStats | Counts your own activity on this computer: messages sent, direct messages received, time in voice, your busiest weekday and your most active DMs. Nothing leaves your PC. Type /stats to see it. |  | Daucord |
