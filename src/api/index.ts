@@ -29,6 +29,7 @@ import * as $MessagePopover from "./MessagePopover";
 import * as $MessageUpdater from "./MessageUpdater";
 import * as $Notices from "./Notices";
 import * as $Notifications from "./Notifications";
+import * as $ProfileSections from "./ProfileSections";
 export * as PluginManager from "./PluginManager";
 import * as $ServerList from "./ServerList";
 import * as $Settings from "./Settings";
@@ -71,6 +72,10 @@ export const DataStore = $DataStore;
  * An API allowing you to add custom components as message accessories
  */
 export const MessageAccessories = $MessageAccessories;
+/**
+ * An API allowing you to add sections to user profile panels near the 'Member Since' area
+ */
+export const ProfileSections = $ProfileSections;
 /**
  * An API allowing you to add custom buttons in the message popover
  */

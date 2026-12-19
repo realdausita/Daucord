@@ -1,6 +1,6 @@
 # Daucord plugins
 
-All 729 bundled plugins. Generated from the plugin sources; regenerate with `pnpm generatePluginJson dist/plugins.json dist/plugin-readmes.json` followed by `node scripts/renderPluginsMd.mjs` before a release.
+All 730 bundled plugins. Generated from the plugin sources; regenerate with `pnpm generatePluginJson dist/plugins.json dist/plugin-readmes.json` followed by `node scripts/renderPluginsMd.mjs` before a release.
 
 | Plugin | Description | Default | Authors |
 | --- | --- | --- | --- |
@@ -330,6 +330,7 @@ All 729 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | IdleAutoRestart | Automatically restarts the client after being idle for a configurable amount of time, but avoids restarting while you are in VC. |  | Daucord |
 | IgnoreActivities | Ignore activities from showing up on your status ONLY. You can configure which ones are specifically ignored from the Registered Games and Activities tabs, or use the general settings below |  | Nuckyz, Cookie |
 | IgnoreCalls | Allows you to ignore calls from specific users or dm groups. |  | Daucord |
+| IllegalcordDynamicIsland | Adds a Dynamic Island for Spotify, SoundCloud, calls, screen sharing, and notifications. |  | irritably |
 | ILoveSpam | Do not hide messages from 'likely spammers' |  | botato, nyako |
 | ImageFilename | Display the file name of images & GIFs as a tooltip when hovering over them |  | V |
 | ImageLink | Never hide image links in messages, even if it's the only content |  | Kyuuhachi, Sqaaakoi |

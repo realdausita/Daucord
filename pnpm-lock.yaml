@@ -188,6 +188,9 @@ catalogs:
     '@types/react-dom':
       specifier: 19.2.3
       version: 19.2.3
+    '@types/ws':
+      specifier: ^8.18.1
+      version: 8.18.2
     '@types/yazl':
       specifier: ^3.3.1
       version: 3.3.1
@@ -275,6 +278,9 @@ catalogs:
     typescript-transform-paths:
       specifier: ^3.5.6
       version: 3.5.6
+    ws:
+      specifier: ^8.18.3
+      version: 8.22.0
     zip-local:
       specifier: ^0.3.5
       version: 0.3.5
@@ -326,6 +332,9 @@ importers:
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.2.3(@types/react@19.2.3)
+      '@types/ws':
+        specifier: 'catalog:'
+        version: 8.18.2
       '@types/yazl':
         specifier: 'catalog:'
         version: 3.3.1
@@ -395,6 +404,9 @@ importers:
       typescript-transform-paths:
         specifier: 'catalog:'
         version: 3.5.6(typescript@6.0.3)
+      ws:
+        specifier: 'catalog:'
+        version: 8.22.0
       zip-local:
         specifier: 'catalog:'
         version: 0.3.5
@@ -962,6 +974,9 @@ packages:
 
   '@types/react@19.2.3':
     resolution: {integrity: sha512-k5dJVszUiNr1DSe8Cs+knKR6IrqhqdhpUwzqhkS8ecQTSf3THNtbfIp/umqHMpX2bv+9dkx3fwDv/86LcSfvSg==}
+
+  '@types/ws@8.18.2':
+    resolution: {integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==}
 
   '@types/yazl@3.3.1':
     resolution: {integrity: sha512-DIWfCKpsTp6hE5BDBHV3+fIL/bLUF9Bv13iDrWnMlmhQpH67buNvI291ZauQ1xcccxK3FqQ9honnXpq4R8NMuQ==}
@@ -2110,6 +2125,10 @@ snapshots:
   '@types/react@19.2.3':
     dependencies:
       csstype: 3.2.3
+
+  '@types/ws@8.18.2':
+    dependencies:
+      '@types/node': 26.0.1
 
   '@types/yazl@3.3.1':
     dependencies:
