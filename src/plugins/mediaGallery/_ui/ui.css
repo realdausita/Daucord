@@ -1,0 +1,2949 @@
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Daucord contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/* ---------------------------------------------------------------- Tokens */
+
+:root,
+.theme-light,
+.theme-dark,
+.theme-darker,
+.theme-midnight {
+    /* Planes, darkest to lightest – each one opaque */
+    --vc-ui-glass: #111215; /* window */
+    --vc-ui-glass-strong: #16171b; /* popovers, notifications, menus */
+    --vc-ui-group: #16171b; /* cards, grouped rows */
+    --vc-ui-group-hover: #1b1c21;
+    --vc-ui-group-active: #202228;
+    --vc-ui-field: #1b1c21; /* inputs, gray buttons */
+    --vc-ui-track: #25272d; /* switch / slider / progress track */
+    --vc-ui-thumb: #2a2c33; /* segmented thumb */
+
+    /* Hairlines */
+    --vc-ui-sep: #212227;
+    --vc-ui-edge: #2b2d33;
+
+    /* Ink */
+    --vc-ui-title: #f4f5f6;
+    --vc-ui-text: #b4b9bf;
+    --vc-ui-dim: #757b82;
+    --vc-ui-faint: #4a4f56;
+
+    /* The one accent – neutral white, dark text on it */
+    --vc-ui-accent: #f4f5f6;
+    --vc-ui-accent-hover: #ffffff;
+    --vc-ui-on-accent: #111215;
+
+    /* No shadows anywhere – planes are told apart by their hairline edge */
+    --vc-ui-shadow: none;
+
+    /* Data / status colors – carry meaning, never decoration */
+    --vc-ui-blue: #7fb0ff;
+    --vc-ui-green: #4ec98a;
+    --vc-ui-orange: #e0b055;
+    --vc-ui-red: #ef6b63;
+    --vc-ui-purple: #b49cf5;
+    --vc-ui-indigo: #8f96f0;
+    --vc-ui-teal: #5ec4d4;
+    --vc-ui-mint: #5fd4c0;
+    --vc-ui-yellow: #e6c75c;
+    --vc-ui-pink: #ec7fa6;
+    --vc-ui-gray: #7a8087;
+
+    /* Discord's font vars get a fallback – an unset var() would void the whole list */
+    --vc-ui-font:
+        "VC Geist", -apple-system, "Segoe UI Variable Text", "Segoe UI",
+        var(--font-primary, sans-serif), sans-serif;
+    --vc-ui-font-display: var(--vc-ui-font);
+    --vc-ui-mono:
+        "VC Geist Mono", ui-monospace, "Cascadia Code", Consolas, var(--font-code, monospace),
+        monospace;
+    --vc-ui-spring: cubic-bezier(0.16, 1, 0.3, 1);
+    --vc-ui-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------------------------------------------------------------- Icon tiles (app icons, glyphs) */
+
+.vc-ui-app-icon,
+.vc-ui-glyph {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    /* Just the icon – no tile, no outline */
+    border: none;
+    background: none !important;
+    color: var(--vc-ui-title);
+    transition: filter 0.3s;
+}
+
+.vc-ui-glyph {
+    color: var(--vc-ui-dim);
+}
+
+/* Without a tile the icon fills the whole space, so it reads clearly in window headers */
+.vc-ui-header .vc-ui-app-icon svg {
+    width: 26px;
+    height: 26px;
+}
+
+/* Only status colors tint an icon; every other color stays neutral (no per-plugin color) */
+.vc-ui-fill-red {
+    color: var(--vc-ui-red);
+}
+.vc-ui-fill-orange,
+.vc-ui-fill-yellow {
+    color: var(--vc-ui-orange);
+}
+.vc-ui-fill-green,
+.vc-ui-fill-mint {
+    color: var(--vc-ui-green);
+}
+
+/* Plugin app icon (appGlyphs.ts): duotone line icon on a transparent ground – white strokes,
+   the accent part in the plugin's color (--vc-ui-art) */
+.vc-ui-app-art {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--vc-ui-title);
+    user-select: none;
+    transition: filter 0.3s;
+}
+
+.vc-ui-app-art-accent {
+    color: var(--vc-ui-art);
+}
+
+/* an image passed as src (legacy) */
+.vc-ui-app-art-img {
+    display: block;
+    border-radius: 10px;
+    object-fit: cover;
+}
+
+/* busy: a pulsing dot in the plugin's color at the bottom right (following, listening, room open …) */
+.vc-ui-app-art-pulse {
+    position: relative;
+    flex: none;
+    display: flex;
+}
+
+.vc-ui-app-art-pulse::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 7px;
+    height: 7px;
+    border: 2px solid var(--vc-ui-glass);
+    border-radius: 50%;
+    background: var(--vc-ui-green);
+    animation: vc-ui-art-pulse 1.6s ease-out infinite;
+    pointer-events: none;
+}
+
+@keyframes vc-ui-art-pulse {
+    0% {
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--vc-ui-green) 60%, transparent);
+    }
+    70%,
+    100% {
+        box-shadow: 0 0 0 6px transparent;
+    }
+}
+
+/* ---------------------------------------------------------------- Window */
+
+/* Discord's own tooltips, popouts, menus and modals: no shadow around them either (the variables are set again
+   on every theme element, so they are overridden there too) */
+:root,
+[class*="theme-"] {
+    --shadow-low: none !important;
+    --shadow-low-hover: none !important;
+    --shadow-low-active: none !important;
+    --shadow-medium: none !important;
+    --shadow-high: none !important;
+    --shadow-top-high: none !important;
+    --elevation-low: none !important;
+    --elevation-medium: none !important;
+    --elevation-high: none !important;
+}
+
+[class^="tooltip_"],
+[class*=" tooltip_"] {
+    box-shadow: none !important;
+}
+
+.vc-ui-window {
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden;
+    border: 1px solid var(--vc-ui-edge) !important;
+    border-radius: 16px !important;
+    background: var(--vc-ui-glass) !important;
+    box-shadow: none !important;
+}
+
+/* Discord caps the modal's height and clips it – the sheet has to shrink with it so the body
+   scrolls instead of the footer (buttons) being cut off on long lists */
+.vc-ui-window > .vc-ui-sheet {
+    flex: 0 1 auto;
+    min-height: 0;
+}
+
+.vc-ui-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-height: 82vh;
+    padding: 0 18px;
+    box-sizing: border-box;
+    color: var(--vc-ui-text);
+    font-family: var(--vc-ui-font);
+    font-feature-settings: "cv11", "ss01";
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* No header: the first part keeps a gap to the window edge */
+.vc-ui-sheet > :first-child:not(.vc-ui-header) {
+    margin-top: 18px;
+}
+
+.vc-ui-sheet-embedded {
+    max-height: none;
+    padding: 0;
+}
+
+.vc-ui-sheet-embedded > :first-child:not(.vc-ui-header) {
+    margin-top: 0;
+}
+
+.vc-ui-sheet-paused .vc-ui-header .vc-ui-app-icon,
+.vc-ui-sheet-paused .vc-ui-header .vc-ui-app-art {
+    filter: grayscale(1) brightness(0.7);
+}
+
+.vc-ui-header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 12px;
+    margin: 0 -18px;
+    padding: 14px 14px 14px 18px;
+    border-bottom: 1px solid var(--vc-ui-sep);
+}
+
+.vc-ui-sheet-embedded .vc-ui-header {
+    margin: 0;
+    padding: 0 0 14px;
+}
+
+.vc-ui-header-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.vc-ui-title {
+    margin: 0;
+    overflow: hidden;
+    color: var(--vc-ui-title);
+    font-family: var(--vc-ui-font-display);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.vc-ui-subtitle {
+    overflow: hidden;
+    margin-top: 1px;
+    color: var(--vc-ui-dim);
+    font-size: 12px;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.vc-ui-subtitle-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--vc-ui-green);
+}
+
+.vc-ui-subtitle-live::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentcolor;
+}
+
+.vc-ui-body {
+    flex: 1;
+    min-height: 0;
+    margin: 0 -18px;
+    padding: 0 18px 18px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--vc-ui-edge) transparent;
+}
+
+/* A footer follows: the sheet's gap already separates them */
+.vc-ui-body:has(+ .vc-ui-footer) {
+    padding-bottom: 4px;
+}
+
+.vc-ui-sheet-embedded .vc-ui-body {
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+}
+
+.vc-ui-body:empty {
+    display: none;
+}
+
+/* Breathing room between everything stacked in a window body */
+.vc-ui-body > * + * {
+    margin-top: 12px;
+}
+
+.vc-ui-footer {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0 -18px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--vc-ui-sep);
+}
+
+.vc-ui-sheet-embedded .vc-ui-footer {
+    margin: 0;
+    padding: 12px 0 0;
+}
+
+.vc-ui-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+/* ---------------------------------------------------------------- Alert */
+
+.vc-ui-alert-window {
+    width: 380px !important;
+    min-width: 0 !important;
+}
+
+/* Discord's modal sizes have a minimum height – alerts and small dialogs fit their content instead */
+.vc-ui-alert-window,
+.vc-ui-window-small {
+    min-height: 0 !important;
+    height: auto !important;
+}
+
+.vc-ui-alert {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 20px 20px 0;
+    color: var(--vc-ui-text);
+    font-family: var(--vc-ui-font);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+}
+
+.vc-ui-alert .vc-ui-app-icon {
+    width: 36px !important;
+    height: 36px !important;
+    margin-bottom: 8px;
+}
+
+.vc-ui-alert .vc-ui-app-icon svg {
+    width: 28px;
+    height: 28px;
+}
+
+.vc-ui-alert-title {
+    margin: 0;
+    color: var(--vc-ui-title);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+
+.vc-ui-alert-body {
+    color: var(--vc-ui-dim);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.vc-ui-alert-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    align-self: stretch;
+    margin: 14px -20px 0;
+    padding: 12px 20px;
+    border-top: 1px solid var(--vc-ui-sep);
+}
+
+.vc-ui-alert-buttons > .vc-ui-btn-wide {
+    flex: none;
+}
+
+/* ---------------------------------------------------------------- Popover */
+
+.vc-ui-popover {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 80vh;
+    padding: 14px;
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 1px solid var(--vc-ui-edge);
+    border-radius: 12px;
+    background: var(--vc-ui-glass-strong);
+    box-shadow: var(--vc-ui-shadow);
+    color: var(--vc-ui-text);
+    font-family: var(--vc-ui-font);
+    font-feature-settings: "cv11", "ss01";
+    font-size: 13px;
+    -webkit-font-smoothing: antialiased;
+    animation: vc-ui-pop-in 0.22s var(--vc-ui-ease);
+}
+
+.vc-ui-popover .vc-ui-body {
+    margin: 0 -14px;
+    padding: 0 14px 4px;
+}
+
+/* A whole Sheet inside a popover uses the popover's spacing */
+.vc-ui-popover:has(> .vc-ui-sheet) {
+    padding: 0;
+}
+
+.vc-ui-popover > .vc-ui-sheet {
+    min-height: 0;
+    max-height: 100%;
+    padding: 0 14px;
+}
+
+.vc-ui-popover > .vc-ui-sheet > .vc-ui-header {
+    margin: 0 -14px;
+    padding: 12px 12px 12px 14px;
+}
+
+.vc-ui-popover > .vc-ui-sheet > .vc-ui-body,
+.vc-ui-popover > .vc-ui-sheet > .vc-ui-footer {
+    margin: 0 -14px;
+    padding-right: 14px;
+    padding-left: 14px;
+}
+
+/* ---------------------------------------------------------------- Buttons */
+
+.vc-ui-round-btn {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    box-sizing: border-box;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: none;
+    color: var(--vc-ui-dim);
+    cursor: pointer;
+    transition:
+        background 0.15s,
+        color 0.15s,
+        border-color 0.15s;
+}
+
+/* Like icon buttons: only the icon reacts, no box */
+.vc-ui-round-btn:hover,
+.vc-ui-round-btn-active {
+    color: var(--vc-ui-title);
+}
+
+.vc-ui-round-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.vc-ui-btn {
+    --vc-ui-tone: var(--vc-ui-accent);
+
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 32px;
+    /* wide buttons (flex: 1) in a column would otherwise shrink to the text height */
+    min-height: 32px;
+    padding: 0 14px;
+    box-sizing: border-box;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font: inherit;
+    font-family: var(--vc-ui-font);
+    font-feature-settings: "cv11", "ss01";
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background 0.15s,
+        border-color 0.15s,
+        color 0.15s,
+        opacity 0.15s,
+        transform 0.12s;
+}
+
+/* Label box trimmed to cap height … baseline, so flex centering puts the letters exactly in the middle */
+.vc-ui-btn > span {
+    display: block;
+    line-height: 1;
+    text-align: center;
+    text-box: trim-both cap alphabetic;
+}
+
+.vc-ui-btn > svg {
+    flex: none;
+    display: block;
+}
+
+/* Lucide icons carry ~2px air on their left – take it from the padding so icon + label sit optically centered */
+.vc-ui-btn:not(.vc-ui-btn-plain):has(> svg + span) {
+    padding-left: 12px;
+}
+
+.vc-ui-btn-small:not(.vc-ui-btn-plain):has(> svg + span) {
+    padding-left: 9px;
+}
+
+.vc-ui-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.vc-ui-btn-small {
+    height: 28px;
+    min-height: 28px;
+    padding: 0 10px;
+    gap: 6px;
+    border-radius: 7px;
+    font-size: 12.5px;
+}
+
+.vc-ui-btn-wide {
+    flex: 1;
+}
+
+.vc-ui-btn-icon-only {
+    width: 32px;
+    padding: 0;
+}
+
+.vc-ui-btn-small.vc-ui-btn-icon-only {
+    width: 28px;
+}
+
+.vc-ui-btn-filled {
+    background: var(--vc-ui-tone);
+    color: var(--vc-ui-on-accent);
+}
+
+.vc-ui-btn-filled:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--vc-ui-tone) 86%, #fff);
+}
+
+.vc-ui-btn-destructive {
+    border-color: color-mix(in srgb, var(--vc-ui-red) 35%, transparent);
+    background: color-mix(in srgb, var(--vc-ui-red) 10%, transparent);
+    color: var(--vc-ui-red);
+}
+
+.vc-ui-btn-destructive:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--vc-ui-red) 60%, transparent);
+    background: color-mix(in srgb, var(--vc-ui-red) 18%, transparent);
+}
+
+/* ---------------------------------------------------------------- Icon animations
+   Every button with an icon (.vc-ui-ia + .vc-ui-ia-<name>) reacts on hover, and plays a short animation on click
+   (.vc-ui-ia-hit, re-added by JS on every click). Kit icons have their own motion; any other icon "pops".
+   Parts = the separate <path>s of a Lucide icon (svg g > path:nth-child(n)). */
+
+.vc-ui-ia svg {
+    overflow: visible;
+    transition: transform 0.25s var(--vc-ui-ease);
+}
+
+.vc-ui-ia svg g > path {
+    transform-box: view-box;
+    transition: transform 0.25s var(--vc-ui-ease);
+}
+
+.vc-ui-ia:active:not(:disabled) {
+    transform: scale(0.95);
+}
+
+.vc-ui-ia.vc-ui-ia-hit {
+    animation: vc-ui-ia-press 0.3s var(--vc-ui-ease);
+}
+
+@keyframes vc-ui-ia-press {
+    0% {
+        transform: scale(0.93);
+    }
+    100% {
+        transform: none;
+    }
+}
+
+/* pop – generic: lift on hover, squeeze and spring back on click */
+.vc-ui-ia-pop:hover:not(:disabled) svg {
+    transform: translateY(-1px) scale(1.08);
+}
+.vc-ui-ia-pop.vc-ui-ia-hit svg {
+    animation: vc-ui-ia-pop 0.35s var(--vc-ui-ease);
+}
+
+@keyframes vc-ui-ia-pop {
+    0% {
+        transform: scale(0.7);
+    }
+    45% {
+        transform: scale(1.18);
+    }
+    100% {
+        transform: translateY(-1px) scale(1.08);
+    }
+}
+
+/* close / plus – quarter turn on hover, a half spin on click (both shapes repeat every 90°) */
+.vc-ui-ia-close:hover:not(:disabled) svg,
+.vc-ui-ia-plus:hover:not(:disabled) svg {
+    transform: rotate(90deg);
+}
+.vc-ui-ia-close.vc-ui-ia-hit svg,
+.vc-ui-ia-plus.vc-ui-ia-hit svg {
+    animation: vc-ui-ia-turn 0.38s var(--vc-ui-ease);
+}
+
+@keyframes vc-ui-ia-turn {
+    0% {
+        transform: rotate(0deg) scale(0.7);
+    }
+    100% {
+        transform: rotate(270deg);
+    }
+}
+
+/* check – grows on hover, draws itself on click */
+.vc-ui-ia-check:hover:not(:disabled) svg {
+    transform: scale(1.1);
+}
+.vc-ui-ia-check.vc-ui-ia-hit svg g > path {
+    animation: vc-ui-ia-draw 0.45s var(--vc-ui-ease);
+}
+
+@keyframes vc-ui-ia-draw {
+    0% {
+        stroke-dasharray: 24;
+        stroke-dashoffset: 24;
+    }
+    100% {
+        stroke-dasharray: 24;
+        stroke-dashoffset: 0;
+    }
+}
+
+/* chevron / back – nudge on hover, dash off and come back on click */
+.vc-ui-ia-chevron:hover:not(:disabled) svg {
+    transform: translateX(2px);
+}
+.vc-ui-ia-back:hover:not(:disabled) svg {
+    transform: translateX(-2px);
+}
+.vc-ui-ia-chevron.vc-ui-ia-hit svg {
+    animation: vc-ui-ia-dash 0.38s var(--vc-ui-ease);
+}
+.vc-ui-ia-back.vc-ui-ia-hit svg {
+    animation: vc-ui-ia-dash-back 0.38s var(--vc-ui-ease);
+}
+
+@keyframes vc-ui-ia-dash {
+    0% {
+        transform: translateX(2px);
+        opacity: 1;
+    }
+    35% {
+        transform: translateX(8px);
+        opacity: 0;
+    }
+    36% {
+        transform: translateX(-6px);
+        opacity: 0;
+    }
+    100% {
+        transform: translateX(2px);
+        opacity: 1;
+    }
+}
+
+@keyframes vc-ui-ia-dash-back {
+    0% {
+        transform: translateX(-2px);
+        opacity: 1;
+    }
+    35% {
+        transform: translateX(-8px);
+        opacity: 0;
+    }
+    36% {
+        transform: translateX(6px);
+        opacity: 0;
+    }
+    100% {
+        transform: translateX(-2px);
+        opacity: 1;
+    }
+}
+
+/* search – the glass tilts on hover, scans left and right on click */
+.vc-ui-ia-search:hover:not(:disabled) svg {
+    transform: rotate(-12deg) scale(1.06);
+}
+.vc-ui-ia-search.vc-ui-ia-hit svg {
+    animation: vc-ui-ia-scan 0.45s ease-in-out;
+}
+
+@keyframes vc-ui-ia-scan {
+    0% {
+        transform: rotate(-12deg) scale(1.06);
+    }
+    30% {
+        transform: translate(-2px, -1px) rotate(-20deg) scale(1.1);
+    }
+    65% {
+        transform: translate(2px, 0) rotate(6deg) scale(1.1);
+    }
+    100% {
+        transform: rotate(-12deg) scale(1.06);
+    }
+}
+
+/* refresh – starts turning on hover, one full spin on click */
+.vc-ui-ia-refresh:hover:not(:disabled) svg {
+    transform: rotate(45deg);
+}
+.vc-ui-ia-refresh.vc-ui-ia-hit svg {
+    animation: vc-ui-ia-spin 0.6s var(--vc-ui-ease);
+}
+
+@keyframes vc-ui-ia-spin {
+    0% {
+        transform: rotate(45deg);
+    }
+    100% {
+        transform: rotate(405deg);
+    }
+}
+
+/* gear – slow turn on hover, a fast half turn on click (6 teeth: 180° looks the same) */
+.vc-ui-ia-gear svg {
+    transition-duration: 0.5s;
+}
+.vc-ui-ia-gear:hover:not(:disabled) svg {
+    transform: rotate(60deg);
+}
+.vc-ui-ia-gear.vc-ui-ia-hit svg {
+    animation: vc-ui-ia-gear 0.6s var(--vc-ui-ease);
+}
+
+@keyframes vc-ui-ia-gear {
+    0% {
+        transform: rotate(60deg) scale(0.85);
+    }
+    100% {
+        transform: rotate(240deg);
+    }
+}
+
+/* edit – the pen lifts on hover, scribbles on click */
+.vc-ui-ia-edit:hover:not(:disabled) svg {
+    transform: translate(-1px, -1px) rotate(-10deg);
+}
+.vc-ui-ia-edit.vc-ui-ia-hit svg {
+    animation: vc-ui-ia-scribble 0.45s linear;
+}
+
+@keyframes vc-ui-ia-scribble {
+    0% {
+        transform: translate(-1px, -1px) rotate(-10deg);
+    }
+    20% {
+        transform: translate(1px, 1px) rotate(-4deg);
+    }
+    40% {
+        transform: translate(-2px, 1px) rotate(-12deg);
+    }
+    60% {
+        transform: translate(1px, 0) rotate(-5deg);
+    }
+    80% {
+        transform: translate(-1px, 1px) rotate(-9deg);
+    }
+    100% {
+        transform: translate(-1px, -1px) rotate(-10deg);
+    }
+}
+
+/* info / warning – grows on hover, shakes on click */
+.vc-ui-ia-shake:hover:not(:disabled) svg {
+    transform: scale(1.1);
+}
+.vc-ui-ia-shake.vc-ui-ia-hit svg {
+    animation: vc-ui-ia-shake 0.42s ease-in-out;
+}
+
+@keyframes vc-ui-ia-shake {
+    0%,
+    100% {
+        transform: scale(1.1);
+    }
+    20% {
+        transform: scale(1.1) rotate(-14deg);
+    }
+    40% {
+        transform: scale(1.1) rotate(11deg);
+    }
+    60% {
+        transform: scale(1.1) rotate(-7deg);
+    }
+    80% {
+        transform: scale(1.1) rotate(3deg);
+    }
+}
+
+/* bell – swings from its top on hover, rings on click; the clapper (1st part) swings the other way */
+.vc-ui-ia-bell svg {
+    transform-origin: 50% 12%;
+}
+.vc-ui-ia-bell:hover:not(:disabled) svg {
+    transform: rotate(14deg);
+}
+.vc-ui-ia-bell.vc-ui-ia-hit svg {
+    animation: vc-ui-ia-ring 0.6s ease-in-out;
+}
+.vc-ui-ia-bell.vc-ui-ia-hit svg g > path:nth-child(1) {
+    transform-origin: 12px 4px;
+    animation: vc-ui-ia-clapper 0.6s ease-in-out;
+}
+
+@keyframes vc-ui-ia-ring {
+    0% {
+        transform: rotate(14deg);
+    }
+    15% {
+        transform: rotate(-22deg);
+    }
+    30% {
+        transform: rotate(18deg);
+    }
+    45% {
+        transform: rotate(-14deg);
+    }
+    60% {
+        transform: rotate(9deg);
+    }
+    80% {
+        transform: rotate(-4deg);
+    }
+    100% {
+        transform: rotate(14deg);
+    }
+}
+
+@keyframes vc-ui-ia-clapper {
+    0%,
+    100% {
+        transform: none;
+    }
+    15% {
+        transform: translateX(2px);
+    }
+    30% {
+        transform: translateX(-2px);
+    }
+    45% {
+        transform: translateX(1.5px);
+    }
+    60% {
+        transform: translateX(-1px);
+    }
+}
+
+/* download – the arrow (2nd + 3rd part) bobs on hover; on click it drops into the tray, which gives way */
+.vc-ui-ia-download:hover:not(:disabled) svg g > path:is(:nth-child(2), :nth-child(3)) {
+    transform: translateY(2px);
+}
+.vc-ui-ia-download.vc-ui-ia-hit svg g > path:is(:nth-child(2), :nth-child(3)) {
+    animation: vc-ui-ia-drop 0.5s var(--vc-ui-ease);
+}
+.vc-ui-ia-download.vc-ui-ia-hit svg g > path:nth-child(1) {
+    transform-origin: 12px 21px;
+    animation: vc-ui-ia-tray 0.5s var(--vc-ui-ease);
+}
+
+@keyframes vc-ui-ia-drop {
+    0% {
+        transform: translateY(2px);
+        opacity: 1;
+    }
+    30% {
+        transform: translateY(8px);
+        opacity: 0;
+    }
+    31% {
+        transform: translateY(-9px);
+        opacity: 0;
+    }
+    100% {
+        transform: translateY(2px);
+        opacity: 1;
+    }
+}
+
+@keyframes vc-ui-ia-tray {
+    0%,
+    20% {
+        transform: none;
+    }
+    32% {
+        transform: scaleY(0.6) scaleX(1.1);
+    }
+    55%,
+    100% {
+        transform: none;
+    }
+}
+
+/* external – the arrow (1st + 2nd part) reaches out on hover, flies off and returns on click */
+.vc-ui-ia-external:hover:not(:disabled) svg g > path:is(:nth-child(1), :nth-child(2)) {
+    transform: translate(1.5px, -1.5px);
+}
+.vc-ui-ia-external.vc-ui-ia-hit svg g > path:is(:nth-child(1), :nth-child(2)) {
+    animation: vc-ui-ia-fly 0.45s var(--vc-ui-ease);
+}
+
+@keyframes vc-ui-ia-fly {
+    0% {
+        transform: translate(1.5px, -1.5px);
+        opacity: 1;
+    }
+    30% {
+        transform: translate(7px, -7px);
+        opacity: 0;
+    }
+    31% {
+        transform: translate(-6px, 6px);
+        opacity: 0;
+    }
+    100% {
+        transform: translate(1.5px, -1.5px);
+        opacity: 1;
+    }
+}
+
+/* copy – the front sheet (1st part) shifts on hover. On click the icon becomes a green check that draws itself
+   (JS swaps the icon and adds .vc-ui-ia-copied for 1.5 s); afterwards the copy icon slides back in. */
+.vc-ui-ia-copy:hover:not(:disabled):not(.vc-ui-ia-copied) svg g > path:nth-child(1) {
+    transform: translate(1px, 1px);
+}
+.vc-ui-ia-copy.vc-ui-ia-hit:not(.vc-ui-ia-copied) svg {
+    animation: vc-ui-ia-copy-back 0.35s var(--vc-ui-ease);
+}
+
+.vc-ui-ia-copied svg {
+    color: var(--vc-ui-green);
+    animation: vc-ui-ia-copied 0.4s var(--vc-ui-ease);
+}
+
+.vc-ui-ia-copied svg g > path {
+    stroke-width: 2.25;
+    animation: vc-ui-ia-draw 0.4s 0.05s var(--vc-ui-ease) both;
+}
+
+/* a full Button: label turns green too, like the dashboard's "Included in your account" */
+.vc-ui-btn.vc-ui-ia-copied:not(.vc-ui-btn-filled) {
+    color: var(--vc-ui-green);
+}
+
+@keyframes vc-ui-ia-copied {
+    0% {
+        transform: scale(0.6) rotate(-12deg);
+    }
+    60% {
+        transform: scale(1.15);
+    }
+    100% {
+        transform: none;
+    }
+}
+
+@keyframes vc-ui-ia-copy-back {
+    0% {
+        transform: scale(0.6);
+        opacity: 0;
+    }
+    100% {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+/* play – nudges forward on hover, launches on click */
+.vc-ui-ia-play:hover:not(:disabled) svg {
+    transform: translateX(1px) scale(1.08);
+}
+.vc-ui-ia-play.vc-ui-ia-hit svg {
+    animation: vc-ui-ia-play 0.4s var(--vc-ui-ease);
+}
+
+@keyframes vc-ui-ia-play {
+    0% {
+        transform: translateX(-2px) scale(0.8);
+    }
+    50% {
+        transform: translateX(3px) scale(1.15);
+    }
+    100% {
+        transform: translateX(1px) scale(1.08);
+    }
+}
+
+/* clock – the hands (2nd part) tick forward on hover, sweep a full turn on click */
+.vc-ui-ia-clock svg g > path:nth-child(2) {
+    transform-origin: 12px 12px;
+}
+.vc-ui-ia-clock:hover:not(:disabled) svg g > path:nth-child(2) {
+    transform: rotate(45deg);
+}
+.vc-ui-ia-clock.vc-ui-ia-hit svg g > path:nth-child(2) {
+    animation: vc-ui-ia-hands 0.6s var(--vc-ui-ease);
+}
+
+@keyframes vc-ui-ia-hands {
+    0% {
+        transform: rotate(45deg);
+    }
+    100% {
+        transform: rotate(405deg);
+    }
+}
+
+/* bookmark – lifts on hover, drops in and settles on click */
+.vc-ui-ia-bookmark:hover:not(:disabled) svg {
+    transform: translateY(-1.5px);
+}
+.vc-ui-ia-bookmark.vc-ui-ia-hit svg {
+    transform-origin: 50% 0;
+    animation: vc-ui-ia-bookmark 0.45s var(--vc-ui-ease);
+}
+
+@keyframes vc-ui-ia-bookmark {
+    0% {
+        transform: translateY(-5px) scaleY(0.8);
+    }
+    55% {
+        transform: translateY(1px) scaleY(1.08);
+    }
+    100% {
+        transform: translateY(-1.5px);
+    }
+}
+
+/* zap – tilts on hover, flickers on click */
+.vc-ui-ia-zap:hover:not(:disabled) svg {
+    transform: rotate(-8deg) scale(1.08);
+}
+.vc-ui-ia-zap.vc-ui-ia-hit svg {
+    animation: vc-ui-ia-zap 0.42s linear;
+}
+
+@keyframes vc-ui-ia-zap {
+    0% {
+        opacity: 1;
+        transform: rotate(-8deg) scale(1.2);
+    }
+    20% {
+        opacity: 0.25;
+    }
+    35% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.45;
+    }
+    65%,
+    100% {
+        opacity: 1;
+        transform: rotate(-8deg) scale(1.08);
+    }
+}
+
+/* sliders – the knobs (parts 7–9) slide on hover, jump around on click */
+.vc-ui-ia-sliders:hover:not(:disabled) svg g > path:nth-child(7) {
+    transform: translateX(-2px);
+}
+.vc-ui-ia-sliders:hover:not(:disabled) svg g > path:nth-child(8) {
+    transform: translateX(3px);
+}
+.vc-ui-ia-sliders:hover:not(:disabled) svg g > path:nth-child(9) {
+    transform: translateX(-3px);
+}
+.vc-ui-ia-sliders.vc-ui-ia-hit svg g > path:nth-child(7) {
+    animation: vc-ui-ia-knob 0.5s var(--vc-ui-ease);
+}
+.vc-ui-ia-sliders.vc-ui-ia-hit svg g > path:nth-child(8) {
+    animation: vc-ui-ia-knob 0.5s 0.05s var(--vc-ui-ease) reverse;
+}
+.vc-ui-ia-sliders.vc-ui-ia-hit svg g > path:nth-child(9) {
+    animation: vc-ui-ia-knob 0.5s 0.1s var(--vc-ui-ease);
+}
+
+@keyframes vc-ui-ia-knob {
+    0%,
+    100% {
+        transform: none;
+    }
+    40% {
+        transform: translateX(5px);
+    }
+    70% {
+        transform: translateX(-3px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vc-ui-ia svg,
+    .vc-ui-ia svg g > path,
+    .vc-ui-ia.vc-ui-ia-hit {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* Trash button. Hover: the lid (1st + 3rd path of the Lucide trash) lifts a bit.
+   Click (0.6 s): lid flips open → a crumpled scrap (::after) tumbles in → lid slams, the can squashes and
+   springs back → the stripes inside fill up from the bottom, and a red pulse runs off the button. */
+.vc-ui-ia-trash {
+    --vc-ui-trash-x: 17.5px; /* centre of the icon, minus half the scrap */
+
+    position: relative;
+}
+
+.vc-ui-ia-trash.vc-ui-btn-small {
+    --vc-ui-trash-x: 13.5px;
+}
+
+.vc-ui-ia-trash:is(.vc-ui-btn-icon-only, .vc-ui-icon-btn, .vc-ui-round-btn) {
+    --vc-ui-trash-x: calc(50% - 2.5px);
+}
+
+.vc-ui-ia-trash svg {
+    overflow: visible;
+    transform-origin: 50% 90%;
+}
+
+.vc-ui-ia-trash svg g > path:is(:nth-child(1), :nth-child(3)) {
+    transform-box: view-box;
+    transform-origin: 21px 6px;
+    transition: transform 0.25s var(--vc-ui-ease);
+}
+
+.vc-ui-ia-trash svg g > path:is(:nth-child(4), :nth-child(5)) {
+    transform-box: view-box;
+    transform-origin: 12px 17px;
+}
+
+.vc-ui-ia-trash:hover:not(:disabled) svg g > path:is(:nth-child(1), :nth-child(3)) {
+    transform: translateY(-1px) rotate(-12deg);
+}
+
+/* the scrap of paper */
+.vc-ui-ia-trash::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: var(--vc-ui-trash-x);
+    width: 5px;
+    height: 5px;
+    border-radius: 1px 2px 1px 2px;
+    background: currentcolor;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.vc-ui-ia-trash.vc-ui-ia-hit {
+    animation: vc-ui-trash-btn 0.6s var(--vc-ui-ease);
+}
+
+.vc-ui-ia-trash.vc-ui-ia-hit::after {
+    animation: vc-ui-trash-scrap 0.6s linear;
+}
+
+.vc-ui-ia-trash.vc-ui-ia-hit svg {
+    animation: vc-ui-trash-can 0.6s linear;
+}
+
+.vc-ui-ia-trash.vc-ui-ia-hit svg g > path:is(:nth-child(1), :nth-child(3)) {
+    animation: vc-ui-trash-lid 0.6s linear;
+}
+
+.vc-ui-ia-trash.vc-ui-ia-hit svg g > path:is(:nth-child(4), :nth-child(5)) {
+    animation: vc-ui-trash-fill 0.6s linear;
+}
+
+/* press in, then a red pulse ring when the lid slams (~60 %) */
+@keyframes vc-ui-trash-btn {
+    0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 transparent;
+    }
+    20% {
+        transform: none;
+    }
+    58% {
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--vc-ui-red) 45%, transparent);
+    }
+    100% {
+        box-shadow: 0 0 0 7px transparent;
+    }
+}
+
+@keyframes vc-ui-trash-lid {
+    0% {
+        transform: none;
+        animation-timing-function: cubic-bezier(0.2, 1.5, 0.4, 1);
+    }
+    16% {
+        transform: translateY(-2px) rotate(-32deg);
+    }
+    46% {
+        transform: translateY(-2px) rotate(-28deg);
+        animation-timing-function: cubic-bezier(0.6, 0, 1, 1);
+    }
+    56% {
+        transform: translateY(0.5px) rotate(2deg);
+        animation-timing-function: ease-out;
+    }
+    66% {
+        transform: translateY(-1px) rotate(-6deg);
+    }
+    78%,
+    100% {
+        transform: none;
+    }
+}
+
+/* falls from above the can, tumbling, and vanishes inside */
+@keyframes vc-ui-trash-scrap {
+    0%,
+    12% {
+        opacity: 0;
+        transform: translate(-1px, -19px) rotate(0deg) scale(0.5);
+    }
+    20% {
+        opacity: 1;
+        transform: translate(-1px, -17px) rotate(70deg) scale(1);
+        animation-timing-function: cubic-bezier(0.55, 0, 1, 0.75);
+    }
+    44% {
+        opacity: 1;
+        transform: translate(0, -6px) rotate(250deg) scale(0.9);
+    }
+    52%,
+    100% {
+        opacity: 0;
+        transform: translate(0, -1px) rotate(290deg) scale(0.5);
+    }
+}
+
+/* still while open, squashes on the slam, springs up, settles with a small wobble */
+@keyframes vc-ui-trash-can {
+    0%,
+    56% {
+        transform: none;
+    }
+    62% {
+        transform: translateY(1px) scale(1.12, 0.82);
+    }
+    72% {
+        transform: translateY(-2.5px) scale(0.94, 1.08);
+    }
+    82% {
+        transform: rotate(-6deg);
+    }
+    91% {
+        transform: rotate(3deg);
+    }
+    100% {
+        transform: none;
+    }
+}
+
+/* stripes empty while the lid is open, refill once something landed inside */
+@keyframes vc-ui-trash-fill {
+    0% {
+        transform: none;
+    }
+    20%,
+    60% {
+        transform: scaleY(0);
+    }
+    85%,
+    100% {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vc-ui-ia-trash svg,
+    .vc-ui-ia-trash svg g > path,
+    .vc-ui-ia-trash.vc-ui-ia-hit,
+    .vc-ui-ia-trash.vc-ui-ia-hit::after {
+        animation: none !important;
+        transition: none;
+    }
+}
+
+/* Leave button. Hover: the arrow (2nd + 3rd path of Lucide log-out) edges out of the door.
+   Click (0.48 s): the arrow shoots out and bumps the label, the door frame swings shut and bounces,
+   then the arrow slides back in from the left. */
+.vc-ui-ia-leave svg {
+    overflow: visible;
+}
+
+.vc-ui-ia-leave svg g > path:is(:nth-child(2), :nth-child(3)) {
+    transition: transform 0.25s var(--vc-ui-ease);
+}
+
+.vc-ui-ia-leave svg g > path:nth-child(1) {
+    transform-box: view-box;
+    transform-origin: 3px 12px;
+}
+
+.vc-ui-ia-leave:hover:not(:disabled) svg g > path:is(:nth-child(2), :nth-child(3)) {
+    transform: translateX(2px);
+}
+
+.vc-ui-ia-leave.vc-ui-ia-hit {
+    animation: vc-ui-leave-btn 0.48s var(--vc-ui-ease);
+}
+
+.vc-ui-ia-leave.vc-ui-ia-hit svg g > path:is(:nth-child(2), :nth-child(3)) {
+    animation: vc-ui-leave-arrow 0.48s linear;
+}
+
+.vc-ui-ia-leave.vc-ui-ia-hit svg g > path:nth-child(1) {
+    animation: vc-ui-leave-door 0.48s linear;
+}
+
+.vc-ui-ia-leave.vc-ui-ia-hit > span {
+    animation: vc-ui-leave-label 0.48s linear;
+}
+
+@keyframes vc-ui-leave-btn {
+    0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 transparent;
+    }
+    20% {
+        transform: none;
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--vc-ui-red) 45%, transparent);
+    }
+    70%,
+    100% {
+        box-shadow: 0 0 0 7px transparent;
+    }
+}
+
+/* out to the right (fading), jump back behind the door, slide in */
+@keyframes vc-ui-leave-arrow {
+    0% {
+        opacity: 1;
+        transform: translateX(2px);
+        animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6);
+    }
+    22% {
+        opacity: 0;
+        transform: translateX(13px);
+    }
+    23%,
+    45% {
+        opacity: 0;
+        transform: translateX(-9px);
+        animation-timing-function: cubic-bezier(0.2, 1.4, 0.4, 1);
+    }
+    80%,
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* the frame closes behind the arrow and bounces */
+@keyframes vc-ui-leave-door {
+    0%,
+    12% {
+        transform: none;
+    }
+    24% {
+        transform: scaleX(0.55);
+        animation-timing-function: cubic-bezier(0.2, 1.6, 0.4, 1);
+    }
+    50% {
+        transform: scaleX(1.12);
+    }
+    66%,
+    100% {
+        transform: none;
+    }
+}
+
+/* the label gets a little shove when the arrow hits it */
+@keyframes vc-ui-leave-label {
+    0%,
+    10% {
+        transform: none;
+    }
+    20% {
+        transform: translateX(3px);
+        animation-timing-function: cubic-bezier(0.2, 1.5, 0.4, 1);
+    }
+    55%,
+    100% {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vc-ui-ia-leave svg g > path,
+    .vc-ui-ia-leave > span,
+    .vc-ui-ia-leave.vc-ui-ia-hit {
+        animation: none !important;
+        transition: none;
+    }
+}
+
+.vc-ui-btn-tinted {
+    border-color: color-mix(in srgb, var(--vc-ui-tone) 28%, transparent);
+    background: color-mix(in srgb, var(--vc-ui-tone) 9%, transparent);
+    color: var(--vc-ui-tone);
+}
+
+.vc-ui-btn-tinted:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--vc-ui-tone) 45%, transparent);
+    background: color-mix(in srgb, var(--vc-ui-tone) 15%, transparent);
+}
+
+.vc-ui-btn-gray {
+    border-color: var(--vc-ui-edge);
+    background: var(--vc-ui-field);
+    color: var(--vc-ui-title);
+}
+
+.vc-ui-btn-gray:hover:not(:disabled) {
+    border-color: #383a42;
+    background: var(--vc-ui-group-active);
+}
+
+.vc-ui-btn-plain {
+    padding: 0 8px;
+    background: none;
+    color: var(--vc-ui-tone);
+}
+
+/* The neutral accent as plain text reads like a link: dim until hovered */
+.vc-ui-btn-plain[style*="--vc-ui-accent"] {
+    color: var(--vc-ui-text);
+}
+
+.vc-ui-btn-plain:hover:not(:disabled) {
+    background: var(--vc-ui-field);
+    color: var(--vc-ui-title);
+}
+
+.vc-ui-icon-btn {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    box-sizing: border-box;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: none;
+    color: var(--vc-ui-dim);
+    cursor: pointer;
+    transition:
+        background 0.15s,
+        color 0.15s,
+        border-color 0.15s;
+}
+
+/* Hover = only the icon reacts (colour + its animation), no box around it */
+.vc-ui-icon-btn:hover:not(:disabled) {
+    color: var(--vc-ui-title);
+}
+
+.vc-ui-icon-btn-active {
+    color: var(--vc-ui-title);
+}
+
+.vc-ui-icon-btn-destructive:hover:not(:disabled) {
+    color: var(--vc-ui-red);
+}
+
+.vc-ui-icon-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+:where(
+    .vc-ui-btn,
+    .vc-ui-icon-btn,
+    .vc-ui-round-btn,
+    .vc-ui-toggle,
+    .vc-ui-segment,
+    .vc-ui-pill,
+    .vc-ui-link-row,
+    .vc-ui-row-click
+):focus-visible {
+    outline: 2px solid var(--vc-ui-accent);
+    outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- Switch */
+
+.vc-ui-toggle {
+    position: relative;
+    flex: none;
+    width: 34px;
+    height: 20px;
+    padding: 0;
+    box-sizing: border-box;
+    border: 1px solid var(--vc-ui-edge);
+    border-radius: 999px;
+    background: var(--vc-ui-track);
+    cursor: pointer;
+    transition:
+        background 0.15s,
+        border-color 0.15s;
+}
+
+.vc-ui-toggle:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.vc-ui-toggle-on {
+    border-color: transparent;
+    background: var(--vc-ui-accent);
+}
+
+.vc-ui-toggle-knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--vc-ui-dim);
+    transition:
+        transform 0.2s var(--vc-ui-ease),
+        background 0.15s;
+}
+
+.vc-ui-toggle-on .vc-ui-toggle-knob {
+    background: var(--vc-ui-on-accent);
+    transform: translateX(14px);
+}
+
+/* ---------------------------------------------------------------- Segmented control */
+
+.vc-ui-segmented {
+    position: relative;
+    display: flex;
+    flex: none;
+    padding: 2px;
+    border: 1px solid var(--vc-ui-sep);
+    border-radius: 9px;
+    background: var(--vc-ui-group);
+}
+
+.vc-ui-segmented-thumb {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 2px;
+    width: calc((100% - 4px) / var(--vc-ui-segs));
+    box-sizing: border-box;
+    border: 1px solid var(--vc-ui-edge);
+    border-radius: 7px;
+    background: var(--vc-ui-thumb);
+    transform: translateX(calc(100% * var(--vc-ui-seg)));
+    transition: transform 0.22s var(--vc-ui-ease);
+}
+
+.vc-ui-segment {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    height: 28px;
+    padding: 0 10px;
+    border: none;
+    border-radius: 7px;
+    background: none;
+    color: var(--vc-ui-dim);
+    font: inherit;
+    font-family: var(--vc-ui-font);
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.15s;
+}
+
+.vc-ui-segment:hover {
+    color: var(--vc-ui-title);
+}
+
+.vc-ui-segmented-small .vc-ui-segment {
+    height: 24px;
+    font-size: 12px;
+}
+
+.vc-ui-segment-on {
+    color: var(--vc-ui-title);
+}
+
+.vc-ui-segment-count {
+    color: var(--vc-ui-faint);
+    font-family: var(--vc-ui-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.vc-ui-segment-on .vc-ui-segment-count {
+    color: var(--vc-ui-dim);
+}
+
+/* ---------------------------------------------------------------- Grouped lists */
+
+.vc-ui-section + .vc-ui-section {
+    margin-top: 20px;
+}
+
+.vc-ui-section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0 2px 8px;
+}
+
+.vc-ui-section-title {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--vc-ui-dim);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.vc-ui-section-right {
+    color: var(--vc-ui-dim);
+    font-family: var(--vc-ui-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.vc-ui-section-footer {
+    margin: 8px 2px 0;
+    color: var(--vc-ui-dim);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.vc-ui-group {
+    overflow: hidden;
+    border: 1px solid var(--vc-ui-sep);
+    border-radius: 12px;
+    background: var(--vc-ui-group);
+}
+
+/* A form field (label, control, hint) directly in a group gets the same inset as rows */
+.vc-ui-group > .vc-ui-form-field {
+    padding: 12px 14px;
+}
+
+/* Full-width hairline between everything in a group */
+.vc-ui-group > * + * {
+    border-top: 1px solid var(--vc-ui-sep);
+}
+
+.vc-ui-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 46px;
+    padding: 9px 14px;
+    box-sizing: border-box;
+    transition: background 0.15s;
+}
+
+.vc-ui-row-click {
+    cursor: pointer;
+}
+
+.vc-ui-row-click:hover {
+    background: var(--vc-ui-group-hover);
+}
+
+.vc-ui-row-click:active {
+    background: var(--vc-ui-group-active);
+}
+
+.vc-ui-row-dim {
+    opacity: 0.5;
+}
+
+.vc-ui-row-top {
+    align-items: flex-start;
+}
+
+.vc-ui-row-top > .vc-ui-row-trailing {
+    align-self: flex-start;
+    min-height: 28px;
+}
+
+.vc-ui-row-leading {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 12px;
+}
+
+.vc-ui-row-main {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-self: stretch;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+}
+
+.vc-ui-row-title {
+    overflow: hidden;
+    color: var(--vc-ui-title);
+    font-size: 13.5px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.vc-ui-row-sub {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--vc-ui-dim);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+/* Several sub parts are separated by a dot */
+.vc-ui-row-sub > * + *::before {
+    content: "·";
+    margin-right: 6px;
+    color: var(--vc-ui-faint);
+}
+
+.vc-ui-row-note {
+    color: var(--vc-ui-dim);
+    font-size: 11.5px;
+    line-height: 1.4;
+}
+
+.vc-ui-row-trailing {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    color: var(--vc-ui-dim);
+    font-size: 12.5px;
+}
+
+.vc-ui-row-chevron {
+    flex: none;
+    margin-left: -4px;
+    color: var(--vc-ui-faint);
+}
+
+.vc-ui-link-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 14px;
+    border: none;
+    background: none;
+    color: var(--vc-ui-text);
+    font: inherit;
+    font-family: var(--vc-ui-font);
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        background 0.15s,
+        color 0.15s;
+}
+
+.vc-ui-link-row:hover {
+    background: var(--vc-ui-group-hover);
+    color: var(--vc-ui-title);
+}
+
+.vc-ui-link-row-destructive,
+.vc-ui-link-row-destructive:hover {
+    color: var(--vc-ui-red);
+}
+
+/* ---------------------------------------------------------------- Stats (hairline grid) */
+
+.vc-ui-stats {
+    display: grid;
+    flex: none;
+    gap: 1px;
+    overflow: hidden;
+    border: 1px solid var(--vc-ui-sep);
+    border-radius: 12px;
+    background: var(--vc-ui-sep);
+}
+
+.vc-ui-stat {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 6px;
+    min-width: 0;
+    padding: 12px 14px;
+    background: var(--vc-ui-group);
+}
+
+.vc-ui-stat-value {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow: hidden;
+    color: var(--vc-ui-title);
+    font-family: var(--vc-ui-mono);
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.vc-ui-stat-label {
+    overflow: hidden;
+    color: var(--vc-ui-dim);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- Small parts */
+
+.vc-ui-badge {
+    --vc-ui-tone: var(--vc-ui-gray);
+
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 5px;
+    height: 20px;
+    padding: 0 7px;
+    box-sizing: border-box;
+    border: 1px solid color-mix(in srgb, var(--vc-ui-tone) 30%, transparent);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--vc-ui-tone) 9%, transparent);
+    color: var(--vc-ui-tone);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Gray = neutral chip like "Expired" on the dashboard */
+.vc-ui-badge[style*="--vc-ui-gray"] {
+    border-color: var(--vc-ui-edge);
+    background: var(--vc-ui-field);
+    color: var(--vc-ui-text);
+}
+
+.vc-ui-badge-solid,
+.vc-ui-badge-solid[style] {
+    border-color: transparent;
+    background: var(--vc-ui-tone);
+    color: var(--vc-ui-on-accent);
+    font-weight: 600;
+}
+
+.vc-ui-badge-click {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.vc-ui-badge-click:hover {
+    filter: brightness(1.15);
+}
+
+/* Pills: filters, quick picks, removable chips */
+
+.vc-ui-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.vc-ui-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    height: 28px;
+    padding: 0 11px;
+    box-sizing: border-box;
+    border: 1px solid var(--vc-ui-edge);
+    border-radius: 7px;
+    background: var(--vc-ui-group);
+    color: var(--vc-ui-text);
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+        background 0.15s,
+        color 0.15s,
+        border-color 0.15s;
+}
+
+.vc-ui-pill-click {
+    cursor: pointer;
+}
+
+.vc-ui-pill-click:hover {
+    border-color: #383a42;
+    background: var(--vc-ui-group-hover);
+    color: var(--vc-ui-title);
+}
+
+.vc-ui-pill-on,
+.vc-ui-pill-on:hover {
+    border-color: var(--vc-ui-accent);
+    background: var(--vc-ui-accent);
+    color: var(--vc-ui-on-accent);
+}
+
+.vc-ui-pill-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Like button labels: trimmed to cap height … baseline, so the letters sit exactly in the middle */
+.vc-ui-badge-label,
+.vc-ui-pill-label {
+    display: block;
+    line-height: 1;
+    text-box: trim-both cap alphabetic;
+}
+
+.vc-ui-pill .vc-ui-avatar {
+    margin-left: -6px;
+    border-radius: 4px;
+}
+
+.vc-ui-pill-x {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin-right: -5px;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: none;
+    color: var(--vc-ui-dim);
+    cursor: pointer;
+}
+
+.vc-ui-pill-x:hover {
+    background: color-mix(in srgb, var(--vc-ui-red) 15%, transparent);
+    color: var(--vc-ui-red);
+}
+
+/* Slider */
+
+.vc-ui-slider {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 160px;
+}
+
+.vc-ui-slider input {
+    flex: 1;
+    height: 4px;
+    margin: 0;
+    border-radius: 2px;
+    background: linear-gradient(
+        to right,
+        var(--vc-ui-accent) var(--vc-ui-fill),
+        var(--vc-ui-track) var(--vc-ui-fill)
+    );
+    appearance: none;
+    cursor: pointer;
+}
+
+.vc-ui-slider input::-webkit-slider-thumb {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--vc-ui-glass);
+    border-radius: 50%;
+    background: var(--vc-ui-accent);
+    appearance: none;
+}
+
+.vc-ui-slider-value {
+    min-width: 42px;
+    color: var(--vc-ui-title);
+    font-family: var(--vc-ui-mono);
+    font-size: 12px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.vc-ui-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--vc-ui-dim);
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.vc-ui-state-ok {
+    color: var(--vc-ui-green);
+}
+
+.vc-ui-state-warn {
+    color: var(--vc-ui-orange);
+}
+
+.vc-ui-state-bad {
+    color: var(--vc-ui-red);
+}
+
+.vc-ui-check {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    box-sizing: border-box;
+    border: 1px solid currentcolor;
+    border-radius: 50%;
+    color: var(--vc-ui-green);
+}
+
+.vc-ui-check svg {
+    width: 9px;
+    height: 9px;
+}
+
+.vc-ui-progress {
+    height: 4px;
+    margin: 4px 0 1px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--vc-ui-track);
+}
+
+.vc-ui-progress > div {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.6s var(--vc-ui-ease);
+}
+
+/* Spinner: thin ring (the 8 spokes of the markup are hidden) */
+.vc-ui-spinner {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    box-sizing: border-box;
+    border: 1.5px solid color-mix(in srgb, currentcolor 22%, transparent);
+    border-top-color: currentcolor;
+    border-radius: 50%;
+    animation: vc-ui-spin 0.7s linear infinite;
+}
+
+.vc-ui-spinner > i {
+    display: none;
+}
+
+.vc-ui-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 36px 20px;
+    color: var(--vc-ui-dim);
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.vc-ui-empty b {
+    color: var(--vc-ui-title);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.vc-ui-empty .vc-ui-btn {
+    margin-top: 10px;
+}
+
+.vc-ui-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+    color: var(--vc-ui-dim);
+}
+
+.vc-ui-empty-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.vc-ui-note {
+    padding: 11px 14px;
+    border: 1px solid var(--vc-ui-sep);
+    border-radius: 10px;
+    background: var(--vc-ui-group);
+    color: var(--vc-ui-text);
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+.vc-ui-note b {
+    color: inherit;
+    font-weight: 600;
+}
+
+.vc-ui-note-warn {
+    border-color: color-mix(in srgb, var(--vc-ui-orange) 30%, transparent);
+    background: color-mix(in srgb, var(--vc-ui-orange) 7%, transparent);
+    color: var(--vc-ui-orange);
+}
+
+.vc-ui-note-bad {
+    border-color: color-mix(in srgb, var(--vc-ui-red) 35%, transparent);
+    background: color-mix(in srgb, var(--vc-ui-red) 7%, transparent);
+    color: var(--vc-ui-red);
+}
+
+.vc-ui-note-ok {
+    border-color: color-mix(in srgb, var(--vc-ui-green) 30%, transparent);
+    background: color-mix(in srgb, var(--vc-ui-green) 7%, transparent);
+    color: var(--vc-ui-green);
+}
+
+.vc-ui-avatar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--vc-ui-field);
+    color: var(--vc-ui-dim);
+}
+
+.vc-ui-avatar-square {
+    border-radius: 22%;
+}
+
+.vc-ui-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ---------------------------------------------------------------- Text fields */
+
+.vc-ui-field,
+.vc-ui-search {
+    width: 100%;
+    min-height: 36px;
+    box-sizing: border-box;
+    border: 1px solid var(--vc-ui-edge);
+    border-radius: 8px;
+    outline: none;
+    background: var(--vc-ui-field);
+    color: var(--vc-ui-title);
+    font: inherit;
+    font-family: var(--vc-ui-font);
+    font-size: 13px;
+    transition: border-color 0.15s;
+}
+
+.vc-ui-field:hover,
+.vc-ui-search:hover {
+    border-color: #383a42;
+}
+
+.vc-ui-field {
+    padding: 8px 12px;
+}
+
+.vc-ui-field::placeholder,
+.vc-ui-search input::placeholder {
+    color: var(--vc-ui-faint);
+}
+
+.vc-ui-field:focus,
+.vc-ui-search:focus-within {
+    border-color: var(--vc-ui-dim);
+}
+
+.vc-ui-textarea {
+    min-height: 76px;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+/* Select: trigger looks like a field, menu is an own card (portaled to <body>) */
+.vc-ui-select {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px 0 12px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.vc-ui-select:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.vc-ui-select-open {
+    border-color: var(--vc-ui-dim);
+}
+
+.vc-ui-select-value {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.vc-ui-select-arrow {
+    flex: none;
+    color: var(--vc-ui-dim);
+    transition:
+        transform 0.2s var(--vc-ui-ease),
+        color 0.15s;
+}
+
+.vc-ui-select:hover:not(:disabled) .vc-ui-select-arrow {
+    color: var(--vc-ui-title);
+}
+
+.vc-ui-select-open .vc-ui-select-arrow {
+    transform: rotate(180deg);
+}
+
+.vc-ui-menu {
+    position: fixed;
+    z-index: 10010;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    max-width: 360px;
+    padding: 4px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    border: 1px solid var(--vc-ui-edge);
+    border-radius: 10px;
+    background: var(--vc-ui-glass-strong);
+    box-shadow: var(--vc-ui-shadow);
+    color: var(--vc-ui-text);
+    font-family: var(--vc-ui-font);
+    font-feature-settings: "cv11", "ss01";
+    font-size: 13px;
+    -webkit-font-smoothing: antialiased;
+    scrollbar-width: thin;
+    scrollbar-color: var(--vc-ui-edge) transparent;
+    animation: vc-ui-menu-in 0.16s var(--vc-ui-ease);
+}
+
+.vc-ui-menu-up {
+    transform: translateY(-100%);
+    animation-name: vc-ui-menu-in-up;
+}
+
+.vc-ui-menu-item {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.vc-ui-menu-item-active {
+    background: var(--vc-ui-group-active);
+    color: var(--vc-ui-title);
+}
+
+.vc-ui-menu-item-selected {
+    color: var(--vc-ui-title);
+    font-weight: 500;
+}
+
+.vc-ui-menu-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.vc-ui-menu-check {
+    flex: none;
+    color: var(--vc-ui-title);
+}
+
+@keyframes vc-ui-menu-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes vc-ui-menu-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(calc(-100% + 4px));
+    }
+    to {
+        opacity: 1;
+        transform: translateY(-100%);
+    }
+}
+
+.vc-ui-search {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px 0 12px;
+    color: var(--vc-ui-dim);
+}
+
+.vc-ui-search input {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: none;
+    color: var(--vc-ui-title);
+    font: inherit;
+    font-size: 13px;
+}
+
+.vc-ui-search-clear {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: none;
+    border-radius: 5px;
+    background: none;
+    color: var(--vc-ui-dim);
+    cursor: pointer;
+}
+
+.vc-ui-search-clear:hover {
+    background: var(--vc-ui-group-active);
+    color: var(--vc-ui-title);
+}
+
+.vc-ui-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.vc-ui-form-label {
+    color: var(--vc-ui-title);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.vc-ui-form-hint {
+    color: var(--vc-ui-dim);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+/* ---------------------------------------------------------------- Notifications */
+
+.vc-ui-notify-host {
+    position: fixed;
+    top: 40px;
+    right: 14px;
+    z-index: 1100;
+    pointer-events: none;
+}
+
+.vc-ui-notify-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.vc-ui-notify {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 356px;
+    box-sizing: border-box;
+    padding: 12px 14px 12px 12px;
+    border: 1px solid var(--vc-ui-edge);
+    border-radius: 12px;
+    background: var(--vc-ui-glass-strong);
+    box-shadow: var(--vc-ui-shadow);
+    color: var(--vc-ui-text);
+    font-family: var(--vc-ui-font);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    pointer-events: auto;
+    animation: vc-ui-notify-in 0.4s var(--vc-ui-ease);
+    transition:
+        background 0.15s,
+        border-color 0.15s;
+}
+
+.vc-ui-notify-click {
+    cursor: pointer;
+}
+
+.vc-ui-notify-click:hover {
+    border-color: #383a42;
+    background: var(--vc-ui-group-hover);
+}
+
+.vc-ui-notify-leave {
+    animation: vc-ui-notify-out 0.18s ease-in forwards;
+}
+
+.vc-ui-notify-img,
+.vc-ui-notify-icon {
+    flex: none;
+    align-self: flex-start;
+    width: 34px;
+    height: 34px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.vc-ui-notify-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--vc-ui-title);
+}
+
+.vc-ui-notify-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.vc-ui-notify-success .vc-ui-notify-icon {
+    color: var(--vc-ui-green);
+}
+.vc-ui-notify-attention .vc-ui-notify-icon {
+    color: var(--vc-ui-orange);
+}
+.vc-ui-notify-error .vc-ui-notify-icon {
+    color: var(--vc-ui-red);
+}
+
+.vc-ui-notify-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.vc-ui-notify-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.vc-ui-notify-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--vc-ui-title);
+    font-size: 13px;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.vc-ui-notify-when {
+    flex: none;
+    color: var(--vc-ui-faint);
+    font-size: 11px;
+}
+
+.vc-ui-notify-body {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--vc-ui-dim);
+    font-size: 12.5px;
+    line-height: 1.4;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.vc-ui-notify-side {
+    display: flex;
+    margin-top: 4px;
+}
+
+/* Close button at the top left, only on hover */
+.vc-ui-notify-close {
+    position: absolute;
+    top: -7px;
+    left: -7px;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 1px solid var(--vc-ui-edge);
+    border-radius: 50%;
+    background: var(--vc-ui-glass-strong);
+    color: var(--vc-ui-text);
+    cursor: pointer;
+    opacity: 0;
+    transition:
+        opacity 0.15s,
+        color 0.15s;
+}
+
+.vc-ui-notify-close:hover {
+    color: var(--vc-ui-title);
+}
+
+.vc-ui-notify:hover .vc-ui-notify-close {
+    opacity: 1;
+}
+
+/* ---------------------------------------------------------------- Title bar icons (shared hover feel) */
+
+.vc-ui-tb-icon {
+    color: var(--interactive-icon-default, var(--interactive-normal));
+    transition: color 0.15s;
+}
+
+:hover > .vc-ui-tb-icon,
+:hover > * > .vc-ui-tb-icon {
+    color: var(--interactive-icon-hover, var(--interactive-hover));
+}
+
+/* ---------------------------------------------------------------- Motion */
+
+@keyframes vc-ui-fade {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0.15;
+    }
+}
+
+@keyframes vc-ui-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes vc-ui-pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.4;
+    }
+}
+
+@keyframes vc-ui-pop-in {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes vc-ui-notify-in {
+    from {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes vc-ui-notify-out {
+    to {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vc-ui-popover,
+    .vc-ui-notify,
+    .vc-ui-notify-leave,
+    .vc-ui-app-art-pulse::after {
+        animation-duration: 0.01ms;
+    }
+
+    .vc-ui-toggle-knob,
+    .vc-ui-segmented-thumb {
+        transition: none;
+    }
+}
+
+/* ---------------------------------------------------------------- Title bar: arrangeable slots (titlebar.tsx) */
+
+.vc-ui-tb-slot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    -webkit-app-region: no-drag;
+}
+
+/* Discord's centered title, hidden when the icons would run into it */
+[data-vc-tb-squeezed] {
+    visibility: hidden !important;
+}
+
+/* Arranging: the icons jiggle and can be grabbed */
+.vc-ui-tb-arranging .vc-ui-tb-slot {
+    position: relative;
+    border-radius: 6px;
+    outline: 1px dashed var(--vc-ui-dim);
+    outline-offset: -1px;
+    background: rgb(255 255 255 / 5%);
+    cursor: grab;
+    animation: vc-ui-tb-jiggle 0.32s ease-in-out infinite alternate;
+    touch-action: none;
+    user-select: none;
+}
+
+.vc-ui-tb-arranging .vc-ui-tb-slot:nth-child(2n) {
+    animation-delay: -0.16s;
+    animation-direction: alternate-reverse;
+}
+
+.vc-ui-tb-arranging .vc-ui-tb-slot * {
+    pointer-events: none;
+}
+
+.vc-ui-tb-arranging .vc-ui-tb-slot.vc-ui-tb-dragging {
+    z-index: 10;
+    outline-color: var(--vc-ui-accent);
+    background: rgb(255 255 255 / 10%);
+    cursor: grabbing;
+    animation: none;
+}
+
+@keyframes vc-ui-tb-jiggle {
+    from {
+        rotate: -3deg;
+    }
+    to {
+        rotate: 3deg;
+    }
+}
+
+/* Floating bar with Save position */
+.vc-ui-tb-arrange {
+    position: fixed;
+    top: 46px;
+    left: 50%;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 6px 6px 14px;
+    border: 1px solid var(--vc-ui-edge);
+    border-radius: 12px;
+    background: var(--vc-ui-glass-strong);
+    box-shadow: var(--vc-ui-shadow);
+    color: var(--vc-ui-text);
+    font-family: var(--vc-ui-font);
+    font-size: 13px;
+    transform: translateX(-50%);
+    animation: vc-ui-tb-arrange-in 0.3s var(--vc-ui-ease);
+}
+
+.vc-ui-tb-arrange-text {
+    margin-right: 6px;
+    white-space: nowrap;
+}
+
+@keyframes vc-ui-tb-arrange-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vc-ui-tb-arranging .vc-ui-tb-slot,
+    .vc-ui-tb-arrange {
+        animation: none;
+    }
+}
+
+/* ---------------------------------------------------------------- Vencord's plugin settings modal
+   Not ours (Discord's Modal around Vencord's PluginModal), so it is only reached through stable hooks:
+   the dialog that holds .vc-settings-modal-content. Discord's own tokens are re-pointed inside it, which
+   also carries over to the stock setting controls of plugins that don't use the kit. */
+
+[role="dialog"]:has(.vc-settings-modal-content) {
+    --font-primary: "VC Geist", -apple-system, "Segoe UI Variable Text", "Segoe UI", sans-serif;
+    --font-display: var(--font-primary);
+    --modal-background: var(--vc-ui-glass);
+    --modal-footer-background: var(--vc-ui-glass);
+    --background-base-lowest: var(--vc-ui-glass);
+    --background-base-lower: var(--vc-ui-glass);
+    --background-base-low: var(--vc-ui-glass);
+    --background-surface-high: var(--vc-ui-group);
+    --background-surface-higher: var(--vc-ui-group-hover);
+    --background-mod-subtle: var(--vc-ui-group);
+    --background-mod-normal: var(--vc-ui-group-hover);
+    --input-background: var(--vc-ui-field);
+    --border-subtle: var(--vc-ui-sep);
+    --border-normal: var(--vc-ui-edge);
+    --border-strong: var(--vc-ui-edge);
+    --text-strong: var(--vc-ui-title);
+    --header-primary: var(--vc-ui-title);
+    --text-default: var(--vc-ui-text);
+    --text-normal: var(--vc-ui-text);
+    --header-secondary: var(--vc-ui-dim);
+    --text-subtle: var(--vc-ui-dim);
+    --text-muted: var(--vc-ui-dim);
+    --interactive-normal: var(--vc-ui-dim);
+    --interactive-hover: var(--vc-ui-title);
+    --interactive-active: var(--vc-ui-title);
+
+    /* The dialog role sits on Discord's full-screen wrapper, not the box – so only tokens and font here,
+       never a background or border (the box paints itself from the tokens above) */
+    font-family: var(--vc-ui-font);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Close (X): icon only, no box – color is the feedback, like the kit's round buttons */
+[role="dialog"]:has(.vc-settings-modal-content) button[aria-label="Close"] {
+    background: transparent !important;
+    color: var(--vc-ui-dim);
+    transition: color 0.15s;
+}
+
+[role="dialog"]:has(.vc-settings-modal-content) button[aria-label="Close"]:hover {
+    color: var(--vc-ui-title);
+}
+
+.vc-plugin-modal-header h1 {
+    color: var(--vc-ui-title);
+    font-family: var(--vc-ui-font-display);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+
+.vc-plugin-modal-info {
+    color: var(--vc-ui-text);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.vc-plugin-modal-info > div > :first-child {
+    color: var(--vc-ui-text);
+    font-family: var(--vc-ui-font);
+}
+
+/* Tags → the kit's pills */
+.vc-plugin-modal-tags {
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.vc-plugin-modal-tag {
+    height: 26px;
+    padding: 0 10px;
+    box-sizing: border-box;
+    border: 1px solid var(--vc-ui-edge);
+    border-radius: 7px;
+    background: var(--vc-ui-group);
+    color: var(--vc-ui-text);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    text-box: trim-both cap alphabetic;
+}
+
+/* "Authors" / "Settings" → section labels like OPTIONS / HISTORY in the kit */
+.vc-settings-modal-content > section > :first-child {
+    margin: 18px 2px 8px !important;
+    color: var(--vc-ui-dim) !important;
+    font-family: var(--vc-ui-font) !important;
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.16em;
+    line-height: 1.3 !important;
+    text-transform: uppercase;
+}
+
+.vc-settings-modal-content > section:first-child > :first-child {
+    margin-top: 6px !important;
+}
+
+/* Stock settings (plugins without the kit) become grouped rows */
+.vc-plugins-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.vc-plugins-setting-section {
+    padding: 12px 14px;
+    border: 1px solid var(--vc-ui-sep);
+    border-radius: 12px;
+    background: var(--vc-ui-group);
+}
+
+.vc-plugins-setting-title {
+    color: var(--vc-ui-title) !important;
+    font-family: var(--vc-ui-font) !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+}
+
+.vc-plugins-setting-description {
+    color: var(--vc-ui-dim) !important;
+    font-family: var(--vc-ui-font) !important;
+    font-size: 12px !important;
+}
+
+.vc-plugins-setting-error {
+    color: var(--vc-ui-red) !important;
+}

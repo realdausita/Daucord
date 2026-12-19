@@ -1,6 +1,6 @@
 # Daucord plugins
 
-All 730 bundled plugins. Generated from the plugin sources; regenerate with `pnpm generatePluginJson dist/plugins.json dist/plugin-readmes.json` followed by `node scripts/renderPluginsMd.mjs` before a release.
+All 732 bundled plugins. Generated from the plugin sources; regenerate with `pnpm generatePluginJson dist/plugins.json dist/plugin-readmes.json` followed by `node scripts/renderPluginsMd.mjs` before a release.
 
 | Plugin | Description | Default | Authors |
 | --- | --- | --- | --- |
@@ -98,6 +98,7 @@ All 730 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | BulkFriendRemove | Delete multiple friends at once. |  | feelslove |
 | BypassPinPrompt | Bypass the pin prompt when using the pin functions |  | Daucord |
 | BypassStatus | Still get notifications from specific sources when in do not disturb mode. Right-click on users/channels/guilds to set them to bypass do not disturb mode. |  | Daucord |
+| CakeDay | Track and display user birthdays with cake icons |  | MutanPlex |
 | Calculator | /calc does quick maths right in the chat box. |  | Daucord |
 | CallTimer | Adds a timer to vcs |  | V |
 | CancelFriendRequest | Adds a way to cancel outgoing friend requests from profiles. |  | Daucord |
@@ -370,6 +371,7 @@ All 730 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | MarkdownTables | Render GitHub-style markdown tables in Discord messages. |  | Daucord |
 | MaskedLinkPaste | Pasting a link while having text selected will paste a hyperlink |  | sunnie |
 | MediaDownloader | Save every image, video and file from a message or a whole channel in one go (right-click → Download). Files land in Downloads › Renuxcord, sorted by server and channel |  | Daucord |
+| MediaGallery | All images, videos and files of a channel as a grid: filter, view in the lightbox and download as a ZIP |  | 5406 |
 | MediaPlaybackSpeed | Allows changing the (default) playback speed of media embeds |  | Daucord |
 | MemberCount | Shows the number of online members, total members, and users in voice channels on the server - in the member list and tooltip. |  | V, Commandtechno, Apexo |
 | MemoryTrim | Discord's page keeps growing in memory the longer it runs. This reloads it for you (the same as pressing Ctrl+R) when it gets too big or too old, but only while the window is out of focus and you are not in a voice call or stream. Your chats, drafts and settings stay as they are. Run /memory to see the numbers. |  | Daucord |

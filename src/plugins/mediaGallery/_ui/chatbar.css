@@ -1,0 +1,17 @@
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Daucord contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+[class*="channelTextArea_"] [class*="inner_"] {
+    flex-wrap: wrap;
+}
+
+[class*="channelTextArea_"] [class*="inner_"] > [class*="textArea_"] {
+    flex: 1 1 260px;
+    min-width: 260px;
+}
+
+[class*="channelTextArea_"] [class*="inner_"] > [class*="buttons_"] {
+    margin-left: auto;
+}
