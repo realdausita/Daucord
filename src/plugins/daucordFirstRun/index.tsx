@@ -63,6 +63,7 @@ function WizardModal(props: ModalProps) {
 
     const finish = () => {
         void DataStore.set(DONE_KEY, true);
+        try { (Settings.plugins as any).DaucordFirstRun.enabled = false; } catch { }
         props.onClose?.();
     };
 
@@ -73,6 +74,7 @@ function WizardModal(props: ModalProps) {
             const applied = applyPreset({ ...preset, created: Date.now() });
             if (lowRam) applyLowRamPerfSettings();
             void DataStore.set(DONE_KEY, true);
+            try { (Settings.plugins as any).DaucordFirstRun.enabled = false; } catch { }
 
             const notes: string[] = [];
             if (applied.failed.length)
