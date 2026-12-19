@@ -1,0 +1,22 @@
+name: Patch Match
+
+on:
+    workflow_dispatch:
+    schedule:
+        - cron: "0 6 * * 1"
+
+permissions:
+    contents: read
+
+jobs:
+    check:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+
+            - name: Check patch finds against the Discord web bundle
+              run: node scripts/checkPatchMatches.mjs >> "$GITHUB_STEP_SUMMARY"

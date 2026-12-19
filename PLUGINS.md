@@ -1,6 +1,6 @@
 # Daucord plugins
 
-All 728 bundled plugins. Generated from the plugin sources; regenerate with `pnpm generatePluginJson dist/plugins.json dist/plugin-readmes.json` followed by `node scripts/renderPluginsMd.mjs` before a release.
+All 729 bundled plugins. Generated from the plugin sources; regenerate with `pnpm generatePluginJson dist/plugins.json dist/plugin-readmes.json` followed by `node scripts/renderPluginsMd.mjs` before a release.
 
 | Plugin | Description | Default | Authors |
 | --- | --- | --- | --- |
@@ -172,9 +172,10 @@ All 728 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | DaucordChangelog | Shows recent Daucord changes in settings |  | Daucord |
 | DaucordClock | A floating clock widget you can place anywhere. Drag it to reposition |  | Daucord |
 | DaucordCommands | Quick Daucord commands: performance presets, themes and a short status summary |  | Daucord |
+| DaucordFirstRun | One-time setup wizard on first launch: Low RAM or Balanced preset | **on** | Daucord |
 | DaucordMessageTools | Adds a 'Copy Creation Time' option to the message context menu (local, ISO, Unix or Discord markup) |  | Daucord |
 | DaucordPerf | Daucord performance mode: trim animations, decorative effects and interface frame rate for lower CPU, GPU and RAM usage |  | Daucord |
-| DaucordPluginHealth | Shows failed and slow plugin startups in settings |  | Daucord |
+| DaucordPluginHealth | Shows failed patches, slow startups and heap-heavy plugins in settings |  | Daucord |
 | DaucordProfiles | Save and restore full local Daucord profile snapshots |  | Daucord |
 | DaucordShortcuts | Manage global keyboard shortcuts for command palette actions and custom commands |  | Daucord |
 | DaucordSnowy | Winter theme with lightweight snowfall over Discord |  | Daucord |
@@ -335,7 +336,7 @@ All 728 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | ImageZoom | Lets you zoom in to images and gifs. Use scroll wheel to zoom in and shift + scroll wheel to increase lens radius / size |  | Syncxv |
 | ImgToGif | Adds a /imgtogif slash command to create a gif from any image |  | zyqunix |
 | ImplicitRelationships | Shows your implicit relationships in the Friends tab. |  | Dolfies |
-| Ingtoninator | Suffixes 'ington' to a random word in your message |  | Daucord, Daucord |
+| Ingtoninator | Suffixes 'ington' to a random word in your message |  | zyqunix, BioTomateDE |
 | InRole | Shows who has a role, from the role's right-click menu or the /inrole command. |  | Daucord |
 | InstantScreenshare | Instantly screenshare when joining a voice channel with support for desktop sources, windows, and video input devices (cameras, capture cards) |  | Daucord |
 | InvisibleChat | Hides encrypted text inside messages that look ordinary. |  | Daucord |

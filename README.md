@@ -19,7 +19,7 @@ The source is in this repository under GPL-3.0. Builds are minified with esbuild
 
 ## Features
 
-- **728 plugins** — the full Vencord set plus Equicord and other GPL forks, each reviewed before inclusion; only 7 enabled by default
+- **729 plugins** — the full Vencord set plus Equicord and other GPL forks, each reviewed before inclusion; only 8 enabled by default
 - **One-click Windows installer** — no Node.js, admin rights or network needed; migrates your Vencord/Equicord settings automatically
 - **Verified updates** — downloads are checked against the SHA-256 in the release manifest, with rollback on failed writes
 - **15 built-in themes** that apply live with no restart, plus Theme Studio and full QuickCSS / BetterDiscord theme support
@@ -93,7 +93,7 @@ To publish a release, bump the version in `package.json`, regenerate `PLUGINS.md
 
 ## Plugins
 
-Daucord ships **728 plugins** in total, including **16 Daucord-specific** plugins; **7 are enabled by default**. Vencord plugins are included, and `FunnyDiscord` has been removed. Full list with descriptions: [PLUGINS.md](PLUGINS.md).
+Daucord ships **729 plugins** in total, including **17 Daucord-specific** plugins; **8 are enabled by default**. Vencord plugins are included, and `FunnyDiscord` has been removed. Full list with descriptions: [PLUGINS.md](PLUGINS.md).
 
 | Plugin | What it does | Default |
 | --- | --- | --- |

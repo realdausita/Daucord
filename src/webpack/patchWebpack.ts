@@ -41,6 +41,26 @@ export function getFactoryPatchedBy(moduleId: PropertyKey, webpackRequire = wreq
 
 const logger = new Logger("WebpackPatcher", "#8caaee");
 
+/** Patches that failed to apply at runtime, surfaced by DaucordPluginHealth. */
+export interface PatchFailure {
+    plugin: string;
+    find: string;
+    match: string;
+    reason: "no-effect" | "error";
+    moduleId: string;
+}
+
+export const patchFailures: PatchFailure[] = [];
+const patchFailureKeys = new Set<string>();
+
+function recordPatchFailure(plugin: string, find: unknown, match: unknown, reason: PatchFailure["reason"], moduleId: PropertyKey) {
+    const key = `${plugin}|${reason}|${String(match)}`;
+    if (patchFailureKeys.has(key)) return;
+    patchFailureKeys.add(key);
+    if (patchFailures.length >= 300) patchFailures.shift();
+    patchFailures.push({ plugin, find: String(find), match: String(match), reason, moduleId: String(moduleId) });
+}
+
 /** Whether we tried to fallback to the WebpackRequire of the factory, or disabled patches */
 let wreqFallbackApplied = false;
 
@@ -557,6 +577,7 @@ function patchFactory(moduleId: PropertyKey, originalFactory: AnyModuleFactory, 
 
                 if (newPatchedCode === patchedCode) {
                     if (!(patch.noWarn || replacement.noWarn)) {
+                        recordPatchFailure(patch.plugin, patch.find, replacement.match, "no-effect", moduleId);
                         logger.warn(`Patch by ${patch.plugin} had no effect (Module id is ${String(moduleId)}): ${replacement.match}`);
                         if (IS_DEV) {
                             logger.debug("Function Source:\n", patchedCode);
@@ -595,6 +616,7 @@ function patchFactory(moduleId: PropertyKey, originalFactory: AnyModuleFactory, 
                 // It's an expected error and causes no issues.
                 const shouldSuppressError = patch.plugin === "ContextMenuAPI" && err instanceof SyntaxError && err.message.includes("arguments");
                 if (!shouldSuppressError) {
+                    recordPatchFailure(patch.plugin, patch.find, replacement.match, "error", moduleId);
                     logger.error(`Patch by ${patch.plugin} errored (Module id is ${String(moduleId)}): ${replacement.match}\n`, err);
 
                     if (IS_DEV) {

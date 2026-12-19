@@ -225,6 +225,22 @@ const settings = definePluginSettings({
 
 const activeStack: ActiveContext[] = [];
 const stats = new Map<string, PluginStats>();
+
+export interface DiagnosticsSnapshotEntry {
+    name: string;
+    cpuMs: number;
+    calls: number;
+    heapNetBytes: number;
+    errors: number;
+}
+
+/** Top plugins by net JS heap growth during measured calls. Used by DaucordPluginHealth. */
+export function getDiagnosticsSnapshot(limit = 5): DiagnosticsSnapshotEntry[] {
+    return [...stats.values()]
+        .map(s => ({ name: s.name, cpuMs: s.totalMs, calls: s.calls, heapNetBytes: s.heapIncrease - s.heapDecrease, errors: s.errors }))
+        .sort((a, b) => b.heapNetBytes - a.heapNetBytes)
+        .slice(0, limit);
+}
 const measuredFunctions = new WeakSet<object>();
 const intervalOwners = new Map<number, string>();
 const timeoutOwners = new Map<number, string>();
