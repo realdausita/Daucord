@@ -72,6 +72,8 @@ export const CspPolicies: PolicyMap = {
     "*.tenor.com": ImageAndMediaSrc,
     "*.tenor.co": ImageAndMediaSrc,
     "*.giphy.com": ImageAndMediaSrc,
+    "*.line-scdn.net": ImageSrc,
+    "discord.com": ImageSrc,
 };
 
 const findHeader = (headers: PolicyMap, headerName: Lowercase<string>) => {

@@ -153,6 +153,24 @@ export const settings = definePluginSettings({
         default: false,
         restartNeeded: true,
     },
+    removeAccountPopoutBadges: {
+        type: OptionType.BOOLEAN,
+        description: "Remove badges from the account popout.",
+        default: false,
+        restartNeeded: true,
+    },
+    removeAccountPopoutOrbs: {
+        type: OptionType.BOOLEAN,
+        description: "Remove orbs from the account popout.",
+        default: false,
+        restartNeeded: true,
+    },
+    removeInvisibleWarning: {
+        type: OptionType.BOOLEAN,
+        description: "Remove the invisible status warning from the account popout.",
+        default: false,
+        restartNeeded: true,
+    },
 });
 
 function SectionSeparator(title: string) {
@@ -236,9 +254,18 @@ export default definePlugin({
             // Nameplate
             find: ".MINI_PREVIEW,[",
             replacement: {
-                match: /function\((\i)\)\{(?=let\{nameplate:\i,[^}]*placement:\i\})/,
+                match: /function \i\((\i)\)\{(?=.{0,20}?\{nameplate:\i,[^}]*placement:\i\})/,
                 replace:
                     '$&if($1.placement!=="preview"&&$1.placement!=="mini_preview")return null;',
+            },
+            predicate: () => settings.store.removeNameplate,
+        },
+        {
+            // Nameplate palette
+            find: ',darkBackground:"",lightBackground:""',
+            replacement: {
+                match: /(?<=lightBackground:""\},.{0,5},\i:)\i/,
+                replace: "{}",
             },
             predicate: () => settings.store.removeNameplate,
         },
@@ -255,8 +282,8 @@ export default definePlugin({
             // Clan tag
             find: ".GuildFeatures.GUILD_TAGS)",
             replacement: {
-                match: /(?<=\.profile\?\.badge.{0,50}\i\)\{)/,
-                replace: "return false;",
+                match: /return null!=\i&&null!=\i&&!\i\}/,
+                replace: "return false}",
             },
             predicate: () => settings.store.removeClanTag,
         },
@@ -287,6 +314,27 @@ export default definePlugin({
                 replace: "hoverText:$1,forceHover:!0,children:",
             },
             predicate: () => settings.store.alwaysShowUsername,
+        },
+        {
+            // Account popout
+            find: "#{intl::L99HQm::raw}",
+            replacement: [
+                {
+                    match: /(?<==)(?=(?:!?\i&&)?\(0,\i\.jsxs?\)\(\i,\{action:"PRESS_VIEW_BADGES")/,
+                    replace: "false&&",
+                    predicate: () => settings.store.removeAccountPopoutBadges,
+                },
+                {
+                    match: /(?=\i&&\(0,\i\.jsxs?\)\(\i,\{popoutContainerRef:\i,scrollerRef:)/,
+                    replace: "false&&",
+                    predicate: () => settings.store.removeAccountPopoutOrbs,
+                },
+                {
+                    match: /(?=\i\.length>0&&\i&&\(0,\i\.jsxs?\)\(\i\.\i,\{text:\i\.intl\.string\(\i\.t#{intl::L99HQm::raw}\))/,
+                    replace: "false&&",
+                    predicate: () => settings.store.removeInvisibleWarning,
+                },
+            ],
         },
         {
             // Button tooltips in user area

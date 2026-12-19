@@ -148,7 +148,7 @@ export default definePlugin({
     description: "Suffixes 'ington' to a random word in your message",
     dependencies: ["ChatInputButtonAPI"],
     tags: ["Fun"],
-    authors: [Devs.Daucord, Devs.Daucord],
+    authors: [Devs.zyqunix, Devs.BioTomateDE],
     settings,
     chatBarButton: {
         icon: disabledIcon,
