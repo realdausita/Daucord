@@ -59,7 +59,7 @@ class FixSocial
         }
     }
 
-    const string LINE = "732 plugins  |  Windows installer  |  Verified updates  |  GPL-3.0";
+    const string LINE = "733 plugins  |  Windows installer  |  Verified updates  |  GPL-3.0";
 
     static void Main()
     {

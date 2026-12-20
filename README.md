@@ -121,10 +121,10 @@ Pick one of the fifteen built-in themes in DaucordThemes. They recolour Discord'
 
 ## Branding
 
-The logo source is `branding/daucord-logo.svg`, with PNG sizes from 16 to 1024 and a multi-size `daucord.ico` next to it. To regenerate the icon set:
+The logo source is `branding/daucord-logo.png`, with PNG sizes from 16 to 1024 and a multi-size `daucord.ico` next to it. To regenerate the icon set:
 
 ```bat
-powershell -ExecutionPolicy Bypass -File branding/make-icons.ps1
+powershell -ExecutionPolicy Bypass -File branding/make-icons.ps1 branding/daucord-logo.png
 ```
 
 ## Building from source

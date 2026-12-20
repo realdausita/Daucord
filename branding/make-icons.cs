@@ -51,16 +51,43 @@ static class MakeIcons
 
     static Bitmap Master(string input)
     {
-        return Build(input, CropX, CropY, CropW, CropH, CornerRadius);
+        using (Bitmap src = new Bitmap(input))
+        {
+            return Fit(src);
+        }
     }
 
     static Bitmap IconMaster(string input)
     {
         using (Bitmap src = new Bitmap(input))
         {
-            EraseWordmark(src);
-            return Build(src, IconX, IconY, IconSize, IconSize, IconRadius);
+            return Fit(src);
         }
+    }
+
+    // Fits the whole artwork into a 1024x1024 transparent canvas, preserving
+    // aspect ratio. The current logo is a transparent mark with no tile, so
+    // no corner rounding is applied.
+    static Bitmap Fit(Bitmap src)
+    {
+        Bitmap master = new Bitmap(1024, 1024, PixelFormat.Format32bppArgb);
+        using (Graphics g = Graphics.FromImage(master))
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            g.CompositingQuality = CompositingQuality.HighQuality;
+            g.Clear(Color.Transparent);
+            float pad = 56f;
+            float avail = 1024f - 2f * pad;
+            float scale = Math.Min(avail / src.Width, avail / src.Height);
+            int w = (int)(src.Width * scale);
+            int h = (int)(src.Height * scale);
+            int x = (1024 - w) / 2;
+            int y = (1024 - h) / 2;
+            g.DrawImage(src, new Rectangle(x, y, w, h));
+        }
+        return master;
     }
 
     // The current master is a single square logo with no separate wordmark
