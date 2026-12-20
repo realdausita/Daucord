@@ -139,6 +139,12 @@ const settings = definePluginSettings({
         default: true,
         restartNeeded: true
     },
+    enableClipsBypass: {
+        description: "Allow using Clips without Nitro",
+        type: OptionType.BOOLEAN,
+        default: true,
+        restartNeeded: true
+    },
     useHyperLinks: {
         description: "Whether to use hyperlinks when sending fake emojis and stickers",
         type: OptionType.BOOLEAN,
@@ -304,6 +310,7 @@ export default definePlugin({
     description: "Allows you to send fake emojis/stickers, use nitro themes, and stream in nitro quality",
     tags: ["Emotes", "Appearance", "Customisation", "Chat"],
     dependencies: ["MessageEventsAPI"],
+    isModified: true,
 
     settings,
 
@@ -393,6 +400,15 @@ export default definePlugin({
             replacement: {
                 match: /\i\.available\?/,
                 replace: "true?"
+            }
+        },
+        // Remove the Nitro requirement to use Clips
+        {
+            find: '"clips_ignore_platform_requirement"));',
+            predicate: () => settings.store.enableClipsBypass,
+            replacement: {
+                match: /\i\.\i\.isPremiumAtLeast.{0,30}\.TIER_2\)/,
+                replace: "true"
             }
         },
         // Remove boost requirements to stream with high quality

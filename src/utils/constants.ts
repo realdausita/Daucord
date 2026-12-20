@@ -92,6 +92,10 @@ export const Devs = /* #__PURE__*/ Object.freeze({
         name: "rusk",
         id: 1143039379317719121n
     },
+    Miguelki: {
+        name: "Miguelki",
+        id: 523415130751500298n
+    },
     Void5406: {
         name: "5406",
         id: 1062070744558870548n

@@ -1,6 +1,6 @@
 # Daucord plugins
 
-All 732 bundled plugins. Generated from the plugin sources; regenerate with `pnpm generatePluginJson dist/plugins.json dist/plugin-readmes.json` followed by `node scripts/renderPluginsMd.mjs` before a release.
+All 733 bundled plugins. Generated from the plugin sources; regenerate with `pnpm generatePluginJson dist/plugins.json dist/plugin-readmes.json` followed by `node scripts/renderPluginsMd.mjs` before a release.
 
 | Plugin | Description | Default | Authors |
 | --- | --- | --- | --- |
@@ -124,12 +124,13 @@ All 732 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | Client diagnostics | Profiles plugin callback time, heap deltas, and active resources to find laggy plugins. |  | feelslove |
 | ClientSideBlock | Allows you to locally hide almost all content from any user |  | Daucord |
 | ClientTheme | Recreation of the old client theme experiment. Add a color to your Discord client theme |  | Nuckyz |
-| ClipsEnhancements | Add more Clip FPS and duration options, custom clip length, RPC tagging and more |  | Daucord |
+| ClipsEnhancements | Add more Clip FPS and duration options, custom clip length, RPC tagging and more |  | niko, Joona, Key, Miguelki |
 | ClipUpload | Adds a button to upload a local video file as a Discord clip. |  | qdnx, BachLe2000, pandaptable, zeyno36, jahsohsani |
 | CloseAllDms | Closes all private DMs with one click with 50ms rate limit (preserves groups) |  | feelslove |
 | CollapsibleUI | Native collapsible channel, member, chat button, and user area surfaces. |  | Daucord |
 | ColorSighted | Removes the colorblind-friendly icons from statuses, just like 2015-2017 Discord |  | lewisakura |
 | ColorText | /color writes your message in color, using the colored code blocks Discord can show. |  | Daucord |
+| Comfort | One calm place for the settings that decide how loud, busy and bright Discord feels. | **on** | Kittycord |
 | CommandPalette | Raycast style command palette for running actions anywhere in Discord |  | Daucord |
 | CompactCompose | Slims down the message box and hides the upload/gift clutter until you focus it. |  | Daucord |
 | ConcatenatedComponentExtractor | Extract components that have been concatenated by the bundler | required | sadan |
