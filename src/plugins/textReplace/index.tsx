@@ -31,7 +31,7 @@ import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
 import definePlugin, { OptionType } from "@utils/types";
-import { React, TextInput, useState } from "@webpack/common";
+import { React, Select, TextInput, useState } from "@webpack/common";
 
 const cl = classNameFactory("vc-textReplace-");
 
@@ -40,6 +40,8 @@ interface Rule {
     find: string;
     replace: string;
     onlyIfIncludes: string;
+    onlyIfNotIncludes?: string;
+    scope: string;
     id: string;
 }
 
@@ -60,6 +62,8 @@ const makeEmptyRule: () => Rule = () => ({
     find: "",
     replace: "",
     onlyIfIncludes: "",
+    onlyIfNotIncludes: "",
+    scope: "myMessages",
     id: crypto.randomUUID()
 });
 
@@ -166,12 +170,14 @@ function matchesRuleSearch(rule: Rule, query: string) {
     if (!query) return true;
 
     const normalizedQuery = query.trim().toLowerCase();
-    return [rule.name ?? "", rule.find, rule.replace, rule.onlyIfIncludes]
+    return [rule.name ?? "", rule.find, rule.replace, rule.onlyIfIncludes, rule.onlyIfNotIncludes ?? ""]
         .some(value => value.toLowerCase().includes(normalizedQuery));
 }
 
 function normalizeRule(rule: Rule) {
     rule.name ??= "";
+    rule.onlyIfNotIncludes ??= "";
+    rule.scope ??= "myMessages";
     rule.id ??= crypto.randomUUID();
 }
 
@@ -194,6 +200,12 @@ function TextReplace({ title, description, rulesArray, isRegex = false }: TextRe
             rulesArray.splice(index, 1);
         }
     }
+
+    const scopeOptions = [
+        { label: "Apply to your messages (visible to everyone)", value: "myMessages" },
+        { label: "Apply to others' messages (only visible to you)", value: "othersMessages" },
+        { label: "Apply to all messages", value: "allMessages" }
+    ];
 
     const filteredRules = rulesArray.reduce((acc: RuleWithIndex[], rule, index) => {
         if (matchesRuleSearch(rule, searchQuery)) {
@@ -291,6 +303,20 @@ function TextReplace({ title, description, rulesArray, isRegex = false }: TextRe
                                             description="Optionally, only apply this rule if the message includes this text."
                                             value={rule.onlyIfIncludes}
                                             onChange={e => onChange(e, index, "onlyIfIncludes")}
+                                        />
+                                        <TextRow
+                                            label="Only if not includes"
+                                            description="Optionally, only apply this rule if the message does not include this text."
+                                            value={rule.onlyIfNotIncludes ?? ""}
+                                            onChange={e => onChange(e, index, "onlyIfNotIncludes")}
+                                        />
+                                    </div>
+                                    <div style={{ marginTop: "0.25em" }}>
+                                        <Select
+                                            options={scopeOptions}
+                                            isSelected={e => e === rule.scope}
+                                            select={e => onChange(e, index, "scope")}
+                                            serialize={e => e}
                                         />
                                     </div>
                                     {isRegex && renderFindError(rule.find)}

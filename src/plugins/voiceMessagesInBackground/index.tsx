@@ -33,8 +33,8 @@ export default definePlugin({
         // The pause label also appears in another module that loads first, and MediaPlaybackSpeed replaces the rate control
         find: "#{intl::VOICE_MESSAGES_A11Y_LABEL}",
         replacement: {
-            match: /(?<=\i>0\),\[(\i),(\i)\].{0,80}useState\(!1\).{0,10})(\[\i,\i\]=)(\i\.useState\(!1\))(?=.{0,100}\("none"\))/,
-            replace: "$3$self.useBackgroundPlayback($4,$1,arguments[0]?.src,arguments[0]?.playbackCacheKey,$2)"
+            match: /(?<=\i>0\),\[(\i),(\i)\]=\i\.useState\(\i\),.{0,80}?\[\i,(\i)\]=)\i\.useState\(!1\)(?=.{0,80}?\(\)=>\3\(!1\))/,
+            replace: "$self.useBackgroundPlayback($&,$1,arguments[0]?.src,arguments[0]?.playbackCacheKey,$2)"
         }
     }],
 

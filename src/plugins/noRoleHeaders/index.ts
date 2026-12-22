@@ -14,7 +14,7 @@ export default definePlugin({
     authors: [Devs.Daucord],
     patches: [
         {
-            find: "this.updateMaxContentFeedRowSeen()",
+            find: '"\\xa0\\u2014 "',
             replacement: {
                 match: /return \i===\i\.\i\.UNKNOWN/,
                 replace: "return null;$&"
