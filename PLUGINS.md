@@ -1,6 +1,6 @@
 # Daucord plugins
 
-All 733 bundled plugins. Generated from the plugin sources; regenerate with `pnpm generatePluginJson dist/plugins.json dist/plugin-readmes.json` followed by `node scripts/renderPluginsMd.mjs` before a release.
+All 734 bundled plugins. Generated from the plugin sources; regenerate with `pnpm generatePluginJson dist/plugins.json dist/plugin-readmes.json` followed by `node scripts/renderPluginsMd.mjs` before a release.
 
 | Plugin | Description | Default | Authors |
 | --- | --- | --- | --- |
@@ -40,7 +40,7 @@ All 733 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | AutoDeleteDMs | Automatically deletes DMs after a specified time period |  | feelslove |
 | AutoDeleter | Automatically deletes your messages after a configurable delay (persists after restart) |  | feelslove |
 | AutoDisconnectAndAutoMute | Automatically disconnect or mute selected users from voice channels |  | Daucord |
-| AutoDNDWhilePlaying | Automatically updates your online status (online, idle, dnd) when launching games |  | thororen |
+| AutoDNDWhilePlaying | Automatically updates your online status when launching games |  | thororen, Guliveer |
 | AutoJumpToMessage | Automatically opens the channel from new messages. |  | Daucord |
 | AutoLeaveEmptyVC | Automatically disconnects you from a voice channel after you become the only human left in it (bots don't count). |  | Daucord |
 | AutoModBypass | Transforms your messages into various text styles (Fraktur, Zalgo, Squared, etc.) for automod bypass & Fun |  | feelslove |
@@ -92,6 +92,7 @@ All 733 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | BirthdayReminders | Never miss a friend's birthday: right-click someone to save it, get a notification on the day (and the day before), and see what's coming up with /birthdays |  | Daucord |
 | BlockKeywords | Blocks messages containing specific user-defined keywords, as if the user sending them was blocked. |  | Daucord |
 | BlockKrisp | Prevent Krisp from loading |  | Daucord |
+| BlockPhoenix | Stop Discord from switching to Phoenix, which isn't supported by Vencord | required | V |
 | BlurNSFW | Blur attachments in NSFW channels until hovered |  | V |
 | BoldText | /bold turns your message into 𝐮𝐧𝐢𝐜𝐨𝐝𝐞 bold (works where markdown can't). |  | Daucord |
 | Bookmarks | Privately bookmark messages (beyond Discord's 50-pin limit) with a hover button, then view and jump to them from the Endcord Toolbox in the title bar. |  | Daucord |
@@ -596,7 +597,7 @@ All 733 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | SilentMessageToggle | Adds a button to the chat bar to toggle sending a silent message. |  | Nuckyz, CatNoir |
 | SilentTyping | Hide that you are typing |  | V, rini, Im_Banana |
 | SmallCaps | /smallcaps writes your message in ꜱᴍᴀʟʟ ᴄᴀᴘꜱ. |  | overtonightdev |
-| SmoothType | Fully customize the cursor caret — transition delay, easing, and color — for a smooth typing animation. |  | Daucord |
+| SmoothType | Fully customize the cursor caret — transition delay, easing, and color — for a smooth typing animation. |  | rootpoi, coll, viciouscal |
 | SmoothUI | Adds soft, configurable animations and transitions to Discord's interface. |  | Daucord |
 | Snipe | /snipe shows the last deleted messages in a channel and /editsnipe what a message said before it was edited. Works for messages that arrive while Discord is open |  | Daucord |
 | SnippetVault | Save, tag, categorize, and rename text/code snippets from a toolbar button next to Help/Inbox. |  | Zarak |
