@@ -1,6 +1,6 @@
 # Daucord plugins
 
-All 734 bundled plugins. Generated from the plugin sources; regenerate with `pnpm generatePluginJson dist/plugins.json dist/plugin-readmes.json` followed by `node scripts/renderPluginsMd.mjs` before a release.
+All 735 bundled plugins. Generated from the plugin sources; regenerate with `pnpm generatePluginJson dist/plugins.json dist/plugin-readmes.json` followed by `node scripts/renderPluginsMd.mjs` before a release.
 
 | Plugin | Description | Default | Authors |
 | --- | --- | --- | --- |
@@ -30,6 +30,7 @@ All 734 bundled plugins. Generated from the plugin sources; regenerate with `pnp
 | AntiRickroll | Adds a small warning under messages that link to the famous rickroll video, so you do not click it by surprise. It only knows the original video, not copies or links hidden behind link shorteners. |  | Daucord |
 | AntiSnitch | Alerts you with a sound and toast whenever selected users start typing in your current channel. |  | Daucord |
 | AntiSoap (hideSoap) | basically hide all messages from j*ws |  | Daucord |
+| AntiUser | Moves you to another voice channel or disconnects you when someone on your list joins yours. |  | irritably |
 | AppleMusicRichPresence | Shows what you're playing in Apple Music as your Discord activity. |  | rootpoi, kraethis, ewlle |
 | AskMeToMute | Mute yourself when moderators server mute you, and automatically remove your server mute if you have permission. |  | feelslove |
 | AtSomeone | Mention a random member of the channel |  | Daucord |
